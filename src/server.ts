@@ -3,6 +3,7 @@ import config from "./config";
 
 import app from "./app";
 import { setupWebSocket } from "./helpars/websocketSetUp";
+import { initiateSuperAdmin } from "./app/db/db";
 
 let server: Server;
 
@@ -11,6 +12,7 @@ async function startServer() {
     console.log("Server is listiening on port ", config.port);
   });
   await setupWebSocket(server);
+  await initiateSuperAdmin()
 }
 
 async function main() {

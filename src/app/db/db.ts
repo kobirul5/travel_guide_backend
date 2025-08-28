@@ -4,27 +4,31 @@ import config from "../../config";
 import prisma from "../../shared/prisma";
 
 export const initiateSuperAdmin = async () => {
-  const hashedPassword = await bcrypt.hash(
-    "123456789",
-    Number(config.bcrypt_salt_rounds)
-  );
-  const payload: any = {
-    email: "admin@raalaaan.com",
-    phoneNumber: "1234567890",
-    password: hashedPassword,
-    status: UserStatus.ACTIVE,
-    role: UserRole.ADMIN,
-  };
+  try {
+    const email = "superadmin@seoagenciaseo.com";
+    const hashedPassword = await bcrypt.hash(
+      "123456789",
+      Number(config.bcrypt_salt_rounds)
+    );
 
-  const isExistUser = await prisma.user.findUnique({
-    where: {
-      email: payload.email,
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: email },
+      update: {
+        password: hashedPassword,
+        status: UserStatus.ACTIVE,
+        role: UserRole.ADMIN, // or SUPERADMIN if exists
+      },
+      create: {
+        email: email,
+        phoneNumber: "1234567890",
+        password: hashedPassword,
+        status: UserStatus.ACTIVE,
+        role: UserRole.ADMIN, // or SUPERADMIN if exists
+      },
+    });
 
-  if (isExistUser) return;
-
-  await prisma.user.create({
-    data: payload,
-  });
+    console.log("Super admin created or updated successfully");
+  } catch (error) {
+    console.error("Failed to initiate super admin:", error);
+  }
 };
