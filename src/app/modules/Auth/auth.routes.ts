@@ -57,4 +57,10 @@ router.post(
   AuthController.sendVerificationEmail
 )
 
+router.post(
+  '/verify-email',
+  auth(),
+  AuthController.verifyEmail
+)
+
 export const AuthRoutes = router;

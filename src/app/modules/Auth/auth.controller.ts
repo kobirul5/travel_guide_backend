@@ -156,6 +156,20 @@ const sendVerificationEmail = catchAsync(async (req: Request, res: Response) => 
 })
 
 
+// send verification email
+
+const verifyEmail = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const result = await AuthServices.verifyEmailService(userId);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Email verified successfully",
+    data: result,
+  })
+})
+
+
 export const AuthController = {
   loginUser,
   logoutUser,
@@ -165,6 +179,7 @@ export const AuthController = {
   resendOtp,
   verifyForgotPasswordOtp,
   deleteUserController,
-  sendVerificationEmail
+  sendVerificationEmail,
+  verifyEmail
   
 };

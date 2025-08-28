@@ -358,6 +358,23 @@ const sendEmailVerificationOTP = async (userId: string) => {
   return { message: 'Verification OTP sent successfully', otp };
 };
 
+const verifyEmailService = async (userId: string) => {
+
+  // Find the user
+  const user = await prisma.user.findFirstOrThrow({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "This user is not found!");
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { isVerifyEmail: true },
+  })
+}
+
 export const AuthServices = {
   loginUser,
   changePassword,
@@ -367,5 +384,6 @@ export const AuthServices = {
   verifyForgotPasswordOtp,
   deleteUser,
   sendEmailVerificationOTP,
+  verifyEmailService
 
 };
