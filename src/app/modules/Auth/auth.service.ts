@@ -9,35 +9,24 @@ import { jwtHelpers } from "../../../helpars/jwtHelpers";
 
 import prisma from "../../../shared/prisma";
 import { emailSender } from "../../../shared/emailSender";
+import { emailVerificationTemplate } from "../../../shared/template/emailVerify";
 
 // user login
 const loginUser = async (payload: {
   email: string;
   password: string;
   fcmToken?: string;
-  role: UserRole;
 }) => {
 
 
-  if (!payload.email || !payload.password || !payload.role) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Email, password and role are required");
+  if (!payload.email || !payload.password) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Email, and password are required.");
   }
-
-  const validRoles = [UserRole.STUDENT, UserRole.TUTOR, UserRole.ADMIN];
-
-  if (!validRoles.includes(payload.role)) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Role must be either STUDENT or TUTOR or ADMIN"
-    );
-  }
-
 
   // Check if the user exists
   const userData = await prisma.user.findUnique({
     where: {
-      email: payload.email,
-      role: payload.role
+      email: payload.email
     },
   });
 
@@ -45,7 +34,7 @@ const loginUser = async (payload: {
   if (!userData?.email) {
     throw new ApiError(
       httpStatus.NOT_FOUND,
-      "User not found! with this email " + payload.email + " and role " + payload.role
+      "User not found! with this email " + payload.email
     );
   }
 
@@ -59,8 +48,8 @@ const loginUser = async (payload: {
     throw new ApiError(httpStatus.BAD_REQUEST, "Password incorrect!");
   }
 
-  if(userData.status === UserStatus.SUSPENDED) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "User suspended!");
+  if (userData.status === UserStatus.BLOCKED) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Your account is blocked!");
   }
 
   // If fcmToken is provided, update the user's fcmToken
@@ -340,7 +329,34 @@ const deleteUser = async (userId: string) => {
   return null;
 }
 
+// sent oto for email verification
+const sendEmailVerificationOTP = async (userId: string) => {
+  // Find the user
+  const user = await prisma.user.findFirstOrThrow({
+    where: { id: userId },
+  });
 
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "This user is not found!");
+  }
+
+  // Generate OTP
+  const otp = Number(crypto.randomInt(1000, 9999));
+  const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+  // HTML email template
+  const html = emailVerificationTemplate(otp)
+  // Send email
+  await emailSender(user.email, html, 'Email Verification OTP');
+
+  // Save OTP in database
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { otp, otpExpiresAt: otpExpires },
+  });
+
+  return { message: 'Verification OTP sent successfully', otp };
+};
 
 export const AuthServices = {
   loginUser,
@@ -350,4 +366,6 @@ export const AuthServices = {
   resendOtp,
   verifyForgotPasswordOtp,
   deleteUser,
+  sendEmailVerificationOTP,
+
 };

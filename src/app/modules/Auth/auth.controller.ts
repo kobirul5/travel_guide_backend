@@ -141,6 +141,21 @@ const deleteUserController = catchAsync(async (req: Request, res: Response) => {
   });
 })
 
+// send verification email
+const sendVerificationEmail = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user.id;
+
+    const result = await AuthServices.sendEmailVerificationOTP(userId);
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Verification email sent successfully",
+      data: result,
+    })
+})
+
+
 export const AuthController = {
   loginUser,
   logoutUser,
@@ -149,6 +164,7 @@ export const AuthController = {
   resetPassword,
   resendOtp,
   verifyForgotPasswordOtp,
-  deleteUserController
+  deleteUserController,
+  sendVerificationEmail
   
 };

@@ -11,7 +11,6 @@ const router = express.Router();
 // user login route
 router.post(
   "/login",
-  // validateRequest(UserValidation.UserLoginValidationSchema),
   AuthController.loginUser
 );
 
@@ -51,5 +50,11 @@ router.delete(
   auth(),
   AuthController.deleteUserController
 );
+
+router.post(
+  '/email-verification-otp',
+  auth(),
+  AuthController.sendVerificationEmail
+)
 
 export const AuthRoutes = router;

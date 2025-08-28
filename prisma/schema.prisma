@@ -18,6 +18,7 @@ model User {
   fcmToken     String?    @default("")
   profileImage String?    @default("")
   about         String?   @default("")
+  isVerifyEmail      Boolean? @default(false)
   otp          Int?
   otpExpiresAt DateTime?  @default(now())
   role         UserRole   @default(USER)

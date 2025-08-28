@@ -3,8 +3,6 @@ import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import { userService } from "./user.services";
 import { Request, Response } from "express";
-import pick from "../../../shared/pick";
-import { userFilterableFields } from "./user.costant";
 import ApiError from "../../../errors/ApiErrors";
 
 const createUser = catchAsync(async (req: Request, res: Response) => {
@@ -15,6 +13,9 @@ const createUser = catchAsync(async (req: Request, res: Response) => {
 
   const result = await userService.createUserIntoDb(req.body);
 
+if(!result) {
+  throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create user");
+}
 
 
   sendResponse(res, {
@@ -74,4 +75,5 @@ export const userController = {
   createUser,
   getMyProfile,
   updateProfileController,
+  
 };
