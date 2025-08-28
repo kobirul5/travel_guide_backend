@@ -24,12 +24,11 @@ router.get(
 router.patch(
   "/update-profile",
   auth(),
-  // validateRequest(UserValidation.userUpdateSchema),
+  validateRequest(UserValidation.updateUserSchema),
   fileUploader.uploadSingle,
   userController.updateProfileController
 );
 
-router.post("/demo-class", auth(), fileUploader.uploadFile, userController.postDemoVideo )
 
 
 export const userRoutes = router;

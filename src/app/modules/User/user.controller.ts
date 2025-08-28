@@ -46,6 +46,15 @@ const updateProfileController = catchAsync(async (req: Request, res: Response) =
   const updateData = JSON.parse(req.body.data);
   const file = req.file;
 
+  if(updateData.email) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Email cannot be updated");
+  }
+  if(updateData.password) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Password cannot be updated");
+  }
+  if(updateData.role) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Role cannot be updated");
+  }
 
   const user = await userService.updateUserProfile(userId, updateData, file);
   sendResponse(res, {
@@ -60,24 +69,9 @@ const updateProfileController = catchAsync(async (req: Request, res: Response) =
 
 
 
-const postDemoVideo = async(req: any, res: Response) => {
-
-  const userId = req.user.id;
-  const file = req.file
-  const result = await userService.postDemoVideo(file, userId)
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "User profile updated successfully",
-    data: result,
-  });
-}
-
 
 export const userController = {
   createUser,
   getMyProfile,
   updateProfileController,
-  postDemoVideo
 };

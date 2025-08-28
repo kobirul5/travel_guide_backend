@@ -14,7 +14,7 @@ model User {
   phoneNumber  String?    @default("")
   password     String
   gender       String?    @default("")
-  city         String?    @default("")
+  country         String?    @default("")
   fcmToken     String?    @default("")
   profileImage String?    @default("")
   about         String?   @default("")

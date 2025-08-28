@@ -1,37 +1,30 @@
 import { z } from "zod";
 
 const CreateUserValidationSchema = z.object({
-  email: z.string().email("Invalid email address").min(1, "Email is required"), // Ensure email is provided and is valid
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters long")
-    .nonempty("Password is required"),
-  role: z
-    .enum(["STUDENT", "TUTOR"], {
-      errorMap: () => ({ message: "Role must be either STUDENT or TUTOR" }),
-    })
+ fullName: z.string().min(1, "Full name is required"),
+  email: z.string().email("Invalid email address"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  country: z.string().min(1, "Country is required"),
+  password: z.string().min(6, "Password must be at least 6 characters long"),
 });
 
-export { CreateUserValidationSchema };
-
-
-const UserLoginValidationSchema = z.object({
-  email: z.string().email().nonempty("Email is required"),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters long")
-    .nonempty("Password is required"),
-});
-
-const userUpdateSchema = z.object({
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
-  promoCode: z.string().optional(),
-  profession: z.string().optional(),
+const updateUserSchema = z.object({
+  fullName: z.string().optional(),
+  // email: z.string().email("Invalid email address").optional(),
+  phoneNumber: z.string().optional(),
+  password: z.string().min(6, "Password must be at least 6 characters long").optional(),
+  gender: z.string().optional(),
+  country: z.string().optional(),
+  fcmToken: z.string().optional(),
+  profileImage: z.string().optional(),
+  about: z.string().optional(),
+  otp: z.number().optional(),
+  otpExpiresAt: z.date().optional(),
+  // role: z.enum(["USER", "ADMIN"]).optional(),
+  status: z.enum(["ACTIVE", "INACTIVE", "BANNED"]).optional(),
 });
 
 export const UserValidation = {
   CreateUserValidationSchema,
-  UserLoginValidationSchema,
-  userUpdateSchema,
+  updateUserSchema
 };

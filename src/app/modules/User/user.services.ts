@@ -1,4 +1,3 @@
-import {  UserRole } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import httpStatus from "http-status";
 import config from "../../../config";
@@ -10,16 +9,12 @@ import { IUser } from "./user.interface";
 import { Secret } from "jsonwebtoken";
 
 
-const createUserIntoDb = async (userData: { email: string, password: string, role: UserRole }) => {
+const createUserIntoDb = async (userData: IUser) => {
+  const {fullName, email, password, phoneNumber, country} = userData;
 
-  if (!userData.email || !userData.password || !userData.role) {
+  if (!userData.email || !userData.password  ) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Missing required fields");
   }
-
-  if(userData.role !== 'STUDENT' && userData.role !== 'TUTOR') {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Role must be either STUDENT or TUTOR");
-  }
-
 
   // check if user already exists
   const isUserExist = await prisma.user.findUnique({
@@ -31,34 +26,20 @@ const createUserIntoDb = async (userData: { email: string, password: string, rol
   if (isUserExist) {
     throw new ApiError(httpStatus.BAD_REQUEST, "User already exists");
   }
-
-
-
   // hash password
   const hashedPassword = await bcrypt.hash(userData.password, Number(config.bcrypt_salt_rounds));
 
 
-  const dataToSave = {
-    email: userData.email,
-    password: hashedPassword,
-    role: userData.role,
-    isTutorRequest: userData.role === 'TUTOR',
-    isTutorApproved: false,
-  };
 
   // create user
   const newUser = await prisma.user.create({
-    data: dataToSave,
-    select: {
-      id: true,
-      email: true,
-      role: true,
-      isTutorRequest: true,
-      isTutorApproved: true,
-      createdAt: true,
-      updatedAt: true,
-
-    }
+    data: {
+      fullName,
+      email,
+      password: hashedPassword,
+      phoneNumber,
+      country
+    },
   });
 
 
@@ -129,65 +110,9 @@ const updateUserProfile = async (userId: string, updateData: Partial<IUser>, fil
   return updatedUser;
 };
 
-const postDemoVideo = async (file: any, userId: string) => {
-
-  if (!file) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Video File Requierd")
-
-  }
-
-  const videosData = await fileUploader.uploadToDigitalOcean(file)
-
-  if (!videosData.Location) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Filed to Upload video")
-  }
-
-
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-  });
-
-  if (!user) {
-    throw new ApiError(404, "User not found");
-  }
-
-  if(user.role !== 'TUTOR') {
-    throw new ApiError(httpStatus.BAD_REQUEST, "You are not a Tutor!, Only Tutors can upload demo videos");
-  }
-
-
-  const data = await prisma.user.update({
-    where: { id: userId },
-    data: {
-      demoClassUrl: videosData.Location
-    },
-    select: {
-      id: true,
-      fullName: true,
-      email: true,
-      phoneNumber: true,
-      profileImage: true,
-      role: true,
-      demoClassUrl: true,
-      availableDays: true,
-      about: true,
-      isTutorApproved: true,
-      status: true,
-      city: true,
-      gender: true,
-      createdAt: true,
-      updatedAt: true,
-    }
-  })
-
-
-  return data
-}
-
 
 export const userService = {
   createUserIntoDb,
   getMyProfile,
   updateUserProfile,
-  postDemoVideo
 };
