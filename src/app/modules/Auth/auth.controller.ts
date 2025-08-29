@@ -159,8 +159,8 @@ const sendVerificationEmail = catchAsync(async (req: Request, res: Response) => 
 // send verification email
 
 const verifyEmail = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
-  const result = await AuthServices.verifyEmailService(userId);
+  const payload = req.body;
+  const result = await AuthServices.verifyEmailService(payload);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

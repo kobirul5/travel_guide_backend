@@ -10,6 +10,8 @@ import { jwtHelpers } from "../../../helpars/jwtHelpers";
 import prisma from "../../../shared/prisma";
 import { emailSender } from "../../../shared/emailSender";
 import { emailVerificationTemplate } from "../../../shared/template/emailVerify";
+import { forgotPasswordTemplate } from "../../../shared/template/forgotPassword";
+import { resendOTPTemplate } from "../../../shared/template/resendOtp";
 
 // user login
 const loginUser = async (payload: {
@@ -128,35 +130,7 @@ const forgotPassword = async (payload: { email: string }) => {
   const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   // Create the email content
-  const html = `
-<div style="font-family: Arial, sans-serif; color: #333; padding: 30px; background: linear-gradient(135deg, #6c63ff, #3f51b5); border-radius: 8px;">
-    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 8px;">
-        <h2 style="color: #ffffff; font-size: 28px; text-align: center; margin-bottom: 20px;">
-            <span style="color: #ffeb3b;">Forgot Password OTP</span>
-        </h2>
-        <p style="font-size: 16px; color: #333; line-height: 1.5; text-align: center;">
-            Your forgot password OTP code is below.
-        </p>
-        <p style="font-size: 32px; font-weight: bold; color: #ff4081; text-align: center; margin: 20px 0;">
-            ${otp}
-        </p>
-        <div style="text-align: center; margin-bottom: 20px;">
-            <p style="font-size: 14px; color: #555; margin-bottom: 10px;">
-                This OTP will expire in <strong>10 minutes</strong>. If you did not request this, please ignore this email.
-            </p>
-            <p style="font-size: 14px; color: #555; margin-bottom: 10px;">
-                If you need assistance, feel free to contact us.
-            </p>
-        </div>
-        <div style="text-align: center; margin-top: 30px;">
-            <p style="font-size: 12px; color: #999; text-align: center;">
-                Best Regards,<br/>
-                <span style="font-weight: bold; color: #3f51b5;">Nmbull Team</span><br/>
-                <a href="mailto:support@nmbull.com" style="color: #ffffff; text-decoration: none; font-weight: bold;">Contact Support</a>
-            </p>
-        </div>
-    </div>
-</div> `;
+  const html =  forgotPasswordTemplate(otp)
 
   // Send the OTP email to the user
   await emailSender(userData.email, html, 'Forgot Password OTP',);
@@ -191,36 +165,37 @@ const resendOtp = async (email: string) => {
   const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
 
   // Create email content
-  const html = `
-    <div style="font-family: Arial, sans-serif; color: #333; padding: 30px; background: linear-gradient(135deg, #6c63ff, #3f51b5); border-radius: 8px;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 8px;">
-            <h2 style="color: #ffffff; font-size: 28px; text-align: center; margin-bottom: 20px;">
-                <span style="color: #ffeb3b;">Resend OTP</span>
-            </h2>
-            <p style="font-size: 16px; color: #333; line-height: 1.5; text-align: center;">
-                Here is your new OTP code to complete the process.
-            </p>
-            <p style="font-size: 32px; font-weight: bold; color: #ff4081; text-align: center; margin: 20px 0;">
-                ${otp}
-            </p>
-            <div style="text-align: center; margin-bottom: 20px;">
-                <p style="font-size: 14px; color: #555; margin-bottom: 10px;">
-                    This OTP will expire in <strong>5 minutes</strong>. If you did not request this, please ignore this email.
-                </p>
-                <p style="font-size: 14px; color: #555; margin-bottom: 10px;">
-                    If you need further assistance, feel free to contact us.
-                </p>
-            </div>
-            <div style="text-align: center; margin-top: 30px;">
-                <p style="font-size: 12px; color: #999; text-align: center;">
-                    Best Regards,<br/>
-                    <span style="font-weight: bold; color: #3f51b5;">levimusuc@team.com</span><br/>
-                    <a href="mailto:support@booksy.buzz.com" style="color: #ffffff; text-decoration: none; font-weight: bold;">Contact Support</a>
-                </p>
-            </div>
-        </div>
-    </div>
-  `;
+  const html = resendOTPTemplate(otp)
+  // `
+  //   <div style="font-family: Arial, sans-serif; color: #333; padding: 30px; background: linear-gradient(135deg, #6c63ff, #3f51b5); border-radius: 8px;">
+  //       <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 8px;">
+  //           <h2 style="color: #ffffff; font-size: 28px; text-align: center; margin-bottom: 20px;">
+  //               <span style="color: #ffeb3b;">Resend OTP</span>
+  //           </h2>
+  //           <p style="font-size: 16px; color: #333; line-height: 1.5; text-align: center;">
+  //               Here is your new OTP code to complete the process.
+  //           </p>
+  //           <p style="font-size: 32px; font-weight: bold; color: #ff4081; text-align: center; margin: 20px 0;">
+  //               ${otp}
+  //           </p>
+  //           <div style="text-align: center; margin-bottom: 20px;">
+  //               <p style="font-size: 14px; color: #555; margin-bottom: 10px;">
+  //                   This OTP will expire in <strong>5 minutes</strong>. If you did not request this, please ignore this email.
+  //               </p>
+  //               <p style="font-size: 14px; color: #555; margin-bottom: 10px;">
+  //                   If you need further assistance, feel free to contact us.
+  //               </p>
+  //           </div>
+  //           <div style="text-align: center; margin-top: 30px;">
+  //               <p style="font-size: 12px; color: #999; text-align: center;">
+  //                   Best Regards,<br/>
+  //                   <span style="font-weight: bold; color: #3f51b5;">levimusuc@team.com</span><br/>
+  //                   <a href="mailto:support@booksy.buzz.com" style="color: #ffffff; text-decoration: none; font-weight: bold;">Contact Support</a>
+  //               </p>
+  //           </div>
+  //       </div>
+  //   </div>
+  // `;
 
   // Send the OTP to user's email
   await emailSender(user.email, html, "Resend OTP");
@@ -358,16 +333,34 @@ const sendEmailVerificationOTP = async (userId: string) => {
   return { message: 'Verification OTP sent successfully', otp };
 };
 
-const verifyEmailService = async (userId: string) => {
-
-  // Find the user
-  const user = await prisma.user.findFirstOrThrow({
-    where: { id: userId },
+const verifyEmailService = async (payload: { email: string; otp: number }) => {
+const user = await prisma.user.findUnique({
+    where: { email: payload.email },
   });
 
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "This user is not found!");
   }
+
+  // Check if the OTP is valid and not expired
+  if (
+    user.otp !== payload.otp ||
+    !user.otpExpiresAt ||
+    user.otpExpiresAt < new Date()
+  ) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
+  }
+
+  // Update the user's OTP, OTP expiration, and verification status
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      otp: null, // Clear the OTP
+      otpExpiresAt: null, // Clear the OTP expiration
+      status: UserStatus.ACTIVE,
+    },
+  });
+
 
   await prisma.user.update({
     where: { id: user.id },
