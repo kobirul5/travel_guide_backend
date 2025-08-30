@@ -23,7 +23,9 @@ router.patch(
 router.get('/',auth(), restaurantsController.getAllRestaurantss);
 
 router.get('/:id', auth(), restaurantsController.getRestaurantsById);
-router.put('/:id', validateRequest, restaurantsController.updateRestaurant);
-router.delete('/:id', restaurantsController.deleteRestaurants);
+router.delete('/:id',
+    auth(UserRole.ADMIN),
+    restaurantsController.deleteRestaurants
+);
 
 export const restaurantsRoutes = router;

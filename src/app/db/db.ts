@@ -11,14 +11,14 @@ export const initiateSuperAdmin = async () => {
       Number(config.bcrypt_salt_rounds)
     );
 
-    await prisma.user.upsert({
-      where: { email: email },
-      update: {
-        password: hashedPassword,
-        status: UserStatus.ACTIVE,
-        role: UserRole.ADMIN, // or SUPERADMIN if exists
-      },
-      create: {
+    const existingUser = await prisma.user.findUnique({ where: { email , role: UserRole.ADMIN} });
+    if (existingUser) {
+      console.log("Super admin already exists");
+      return;
+    }
+
+    await prisma.user.create({
+      data: {
         email: email,
         phoneNumber: "1234567890",
         password: hashedPassword,
@@ -26,6 +26,22 @@ export const initiateSuperAdmin = async () => {
         role: UserRole.ADMIN, // or SUPERADMIN if exists
       },
     });
+
+    // await prisma.user.upsert({
+    //   where: { email: email },
+    //   update: {
+    //     password: hashedPassword,
+    //     status: UserStatus.ACTIVE,
+    //     role: UserRole.ADMIN, // or SUPERADMIN if exists
+    //   },
+    //   create: {
+    //     email: email,
+    //     phoneNumber: "1234567890",
+    //     password: hashedPassword,
+    //     status: UserStatus.ACTIVE,
+    //     role: UserRole.ADMIN, // or SUPERADMIN if exists
+    //   },
+    // });
 
     console.log("Super admin created or updated successfully");
   } catch (error) {

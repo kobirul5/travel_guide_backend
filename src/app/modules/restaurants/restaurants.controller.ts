@@ -53,7 +53,10 @@ const getRestaurantsById = catchAsync(async (req, res) => {
 
 
 const deleteRestaurants = catchAsync(async (req, res) => {
-  const result = await restaurantsService.remove(req.params.id);
+  const userId = req.user.id;
+  const id = req.params.id;
+  console.log(userId, id);
+  const result = await restaurantsService.remove({ id , userId });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

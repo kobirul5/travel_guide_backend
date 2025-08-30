@@ -57,7 +57,7 @@ model RestaurantMenu {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   //relations
-  restaurant   Restaurants @relation(fields: [restaurantId], references: [id])
+  restaurant   Restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   restaurantId String      @db.ObjectId
 }
 

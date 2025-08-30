@@ -3,6 +3,7 @@ import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { IRestaurantCreateInput } from "./restaurants.interface";
 import httpStatus from "http-status";
+import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
 const create = async (data: IRestaurantCreateInput) => {
   const { name, address, whatsapp, instagram, description, productImage, menus } = data;
@@ -38,33 +39,33 @@ const create = async (data: IRestaurantCreateInput) => {
 
 const getAll = async (userId: string) => {
 
-  const user  = await prisma.user.findUnique({ where: { id: userId },  });
+  const user = await prisma.user.findUnique({ where: { id: userId }, });
 
-  if (!user) throw new ApiError(httpStatus.NOT_FOUND,'User not found!');
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, 'User not found!');
   const items = await prisma.restaurants.findMany({
     include: {
       menus: true,
-    },  
+    },
   });
   if (!items) {
-    throw new ApiError(httpStatus.NOT_FOUND,'Restaurants not found!');
+    throw new ApiError(httpStatus.NOT_FOUND, 'Restaurants not found!');
   }
-  
+
   return items;
 };
 
 const getById = async (id: string, userId: string) => {
-  const user  = await prisma.user.findUnique({ where: { id: userId },  });
+  const user = await prisma.user.findUnique({ where: { id: userId }, });
 
-  if (!user) throw new ApiError(httpStatus.NOT_FOUND,'User not found!');
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, 'User not found!');
 
-  const item = await prisma.restaurants.findUnique({ 
-    where: { id } ,
-    include:{
+  const item = await prisma.restaurants.findUnique({
+    where: { id },
+    include: {
       menus: true,
     }
   });
-  if (!item) throw new ApiError(httpStatus.NOT_FOUND,'Restaurants not found!');
+  if (!item) throw new ApiError(httpStatus.NOT_FOUND, 'Restaurants not found!');
 
   return item;
 };
@@ -134,8 +135,38 @@ const updateRestaurantService = async (id: string, data: any, user: any) => {
 };
 
 
-const remove = async (id: string) => {
-  return await prisma.restaurants.delete({ where: { id } });
+const remove = async ({ id, userId }: { id: string; userId: string }) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId, role: UserRole.ADMIN }, });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, 'Admin User not found!');
+
+  const existingRestaurant = await prisma.restaurants.findUnique({ where: { id }, include: { menus: true } });
+  if (!existingRestaurant) throw new ApiError(httpStatus.NOT_FOUND, 'Restaurants not found!');
+
+  // Gather all images to delete
+  let imagesToDelete: string[] = [];
+
+  if (existingRestaurant.productImage && existingRestaurant.productImage.length > 0) {
+    imagesToDelete = [
+      existingRestaurant.productImage,
+      ...existingRestaurant.menus.map(menu => menu.foodPicture)
+    ];
+
+  }
+
+  let deleted :any
+
+for (const url of imagesToDelete) {
+   deleted = await deleteImageFromDigitalOcean(url);
+  }
+
+  const deletedRestaurant = await prisma.restaurants.delete({
+    where: { id },
+  });
+
+
+
+  return { imagesToDelete};
 };
 
 export const restaurantsService = {
