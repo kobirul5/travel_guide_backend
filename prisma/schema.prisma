@@ -8,24 +8,23 @@ datasource db {
 }
 
 model User {
-  id           String     @id @default(auto()) @map("_id") @db.ObjectId
-  fullName     String?    @default("")
-  email        String     @unique
-  phoneNumber  String?    @default("")
-  password     String
-  gender       String?    @default("")
-  country         String?    @default("")
-  fcmToken     String?    @default("")
-  profileImage String?    @default("")
-  about         String?   @default("")
-  isVerifyEmail      Boolean? @default(false)
-  otp          Int?
-  otpExpiresAt DateTime?  @default(now())
-  role         UserRole   @default(USER)
-  status       UserStatus @default(ACTIVE)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  fullName      String?    @default("")
+  email         String     @unique
+  phoneNumber   String?    @default("")
+  password      String
+  gender        String?    @default("")
+  country       String?    @default("")
+  fcmToken      String?    @default("")
+  profileImage  String?    @default("")
+  about         String?    @default("")
+  isVerifyEmail Boolean?   @default(false)
+  otp           Int?
+  otpExpiresAt  DateTime?  @default(now())
+  role          UserRole   @default(USER)
+  status        UserStatus @default(ACTIVE)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   // Relations for chat, rooms, reviews, notifications:
   roomsSent     Room[]   @relation("SenderRelation")
@@ -33,6 +32,33 @@ model User {
   chatsSent     Chat[]   @relation("SenderRelation")
   chatsReceived Chat[]   @relation("ReceiverRelation")
   Review        Review[]
+}
+
+model Restaurants {
+  id           String           @id @default(auto()) @map("_id") @db.ObjectId
+  name         String           @default("")
+  address      String           @default("")
+  whatsapp     String           @default("")
+  instagram    String           @default("")
+  description  String           @default("")
+  productImage String         @default("")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  //relations
+  menus        RestaurantMenu[]
+}
+
+model RestaurantMenu {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  foodName     String
+  price        Float
+  foodPicture  String    @default("")
+  items        String[]    @default([])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  //relations
+  restaurant   Restaurants @relation(fields: [restaurantId], references: [id])
+  restaurantId String      @db.ObjectId
 }
 
 model Room {

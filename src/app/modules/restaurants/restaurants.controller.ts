@@ -1,0 +1,63 @@
+
+import catchAsync from '../../../shared/catchAsync';
+import sendResponse from '../../../shared/sendResponse';
+import { restaurantsService } from './restaurants.service';
+import httpStatus from 'http-status';
+
+const createRestaurants = catchAsync(async (req, res) => {
+  const result = await restaurantsService.create(req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: 'Restaurants created successfully!',
+    data: result,
+  });
+});
+
+const getAllRestaurantss = catchAsync(async (req, res) => {
+  const result = await restaurantsService.getAll();
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Restaurantss fetched successfully!',
+    data: result,
+  });
+});
+
+const getRestaurantsById = catchAsync(async (req, res) => {
+  const result = await restaurantsService.getById(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Restaurants fetched successfully!',
+    data: result,
+  });
+});
+
+const updateRestaurants = catchAsync(async (req, res) => {
+  const result = await restaurantsService.update(req.params.id, req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Restaurants updated successfully!',
+    data: result,
+  });
+});
+
+const deleteRestaurants = catchAsync(async (req, res) => {
+  const result = await restaurantsService.remove(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Restaurants deleted successfully!',
+    data: result,
+  });
+});
+
+export const restaurantsController = {
+  createRestaurants,
+  getAllRestaurantss,
+  getRestaurantsById,
+  updateRestaurants,
+  deleteRestaurants,
+};
