@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const menuSchema = z.object({
+  id: z.string().optional(),
   foodName: z.string().min(1, "Food name is required!"),
   price: z
     .union([z.string(), z.number()])

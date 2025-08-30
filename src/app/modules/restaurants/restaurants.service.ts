@@ -2,6 +2,7 @@ import { UserRole } from "@prisma/client";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { IRestaurantCreateInput } from "./restaurants.interface";
+import httpStatus from "http-status";
 
 const create = async (data: IRestaurantCreateInput) => {
   const { name, address, whatsapp, instagram, description, productImage, menus } = data;
@@ -35,100 +36,39 @@ const create = async (data: IRestaurantCreateInput) => {
   return restaurant;
 };
 
-const getAll = async () => {
-  return await prisma.restaurants.findMany();
+const getAll = async (userId: string) => {
+
+  const user  = await prisma.user.findUnique({ where: { id: userId },  });
+
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND,'User not found!');
+  const items = await prisma.restaurants.findMany({
+    include: {
+      menus: true,
+    },  
+  });
+  if (!items) {
+    throw new ApiError(httpStatus.NOT_FOUND,'Restaurants not found!');
+  }
+  
+  return items;
 };
 
-const getById = async (id: string) => {
-  const item = await prisma.restaurants.findUnique({ where: { id } });
-  if (!item) throw new Error('Restaurants not found!');
+const getById = async (id: string, userId: string) => {
+  const user  = await prisma.user.findUnique({ where: { id: userId },  });
+
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND,'User not found!');
+
+  const item = await prisma.restaurants.findUnique({ 
+    where: { id } ,
+    include:{
+      menus: true,
+    }
+  });
+  if (!item) throw new ApiError(httpStatus.NOT_FOUND,'Restaurants not found!');
+
   return item;
 };
 
-// const updateRestaurantService = async (
-//   id: string,
-//   data: IRestaurantCreateInput,
-//   user: any
-// ) => {
-//   if (!user || user.role !== UserRole.ADMIN) {
-//     throw new ApiError(403, "You do not have permission to update this restaurant. Admin access required.");
-//   }
-
-//   const { name, address, whatsapp, instagram, description, productImage, menus } = data;
-
-//   if (!menus || menus.length < 1) {
-//     throw new ApiError(400, "At least one menu is required");
-//   }
-
-//   const existingRestaurant = await prisma.restaurants.findUnique({
-//     where: { id },
-//     include: { menus: true },
-//   });
-
-//   if (!existingRestaurant) {
-//     throw new ApiError(404, "Restaurant not found");
-//   }
-
-//   const existingMenuIds = existingRestaurant.menus.map((m) => m.id);
-//   const incomingMenuIds = menus.filter((m: any) => m.id).map((m: any) => m.id);
-
-//   // Delete menus that are not in incoming data
-//   const menusToDelete = existingMenuIds.filter((id) => !incomingMenuIds.includes(id));
-
-//   await prisma.$transaction([
-//     // Delete obsolete menus
-//     menusToDelete.length > 0
-//       ? prisma.restaurantMenu.deleteMany({ where: { id: { in: menusToDelete } } })
-//       : prisma.$executeRaw`SELECT 1`, // placeholder to keep transaction array valid
-
-//     // Upsert all incoming menus
-//     ...menus.map((menu: any) => {
-//       if (menu.id) {
-//         // Update existing menu
-//         return prisma.restaurantMenu.update({
-//           where: { id: menu.id },
-//           data: {
-//             foodName: menu.foodName,
-//             price: menu.price,
-//             foodPicture: menu.foodPicture || [],
-//             items: menu.items || [],
-//           },
-//         });
-//       } else {
-//         // Create new menu
-//         return prisma.restaurantMenu.create({
-//           data: {
-//             restaurantId: id,
-//             foodName: menu.foodName,
-//             price: menu.price,
-//             foodPicture: menu.foodPicture || [],
-//             items: menu.items || [],
-//           },
-//         });
-//       }
-//     }),
-
-//     // Update restaurant info
-//     prisma.restaurants.update({
-//       where: { id },
-//       data: {
-//         name,
-//         address,
-//         whatsapp,
-//         instagram,
-//         description,
-//         productImage,
-//       },
-//       include: { menus: true },
-//     }),
-//   ]);
-
-//   // Return updated restaurant with menus
-//   return prisma.restaurants.findUnique({
-//     where: { id },
-//     include: { menus: true },
-//   });
-// };
 
 const updateRestaurantService = async (id: string, data: any, user: any) => {
   if (!user || user.role !== "ADMIN") {
@@ -150,12 +90,12 @@ const updateRestaurantService = async (id: string, data: any, user: any) => {
   const menusToDelete = existingMenuIds.filter((id) => !incomingMenuIds.includes(id));
 
   await prisma.$transaction([
-    // ✅ Delete old menus if needed
+    //  Delete old menus if needed
     ...(menusToDelete.length > 0
       ? [prisma.restaurantMenu.deleteMany({ where: { id: { in: menusToDelete } } })]
       : []),
 
-    // ✅ Update or Create menus
+    //  Update or Create menus
     ...menus.map((menu: any) => {
       if (menu.id) {
         return prisma.restaurantMenu.update({
@@ -180,7 +120,7 @@ const updateRestaurantService = async (id: string, data: any, user: any) => {
       }
     }),
 
-    // ✅ Update restaurant info
+    //  Update restaurant info
     prisma.restaurants.update({
       where: { id },
       data: { name, address, whatsapp, instagram, description, productImage },

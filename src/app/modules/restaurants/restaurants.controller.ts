@@ -29,7 +29,8 @@ const updateRestaurant = catchAsync(async (req, res) => {
 });
 
 const getAllRestaurantss = catchAsync(async (req, res) => {
-  const result = await restaurantsService.getAll();
+  const userId = req.user.id;
+  const result = await restaurantsService.getAll(userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -39,7 +40,8 @@ const getAllRestaurantss = catchAsync(async (req, res) => {
 });
 
 const getRestaurantsById = catchAsync(async (req, res) => {
-  const result = await restaurantsService.getById(req.params.id);
+  const userid = req.user.id;
+  const result = await restaurantsService.getById(req.params.id, userid);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
