@@ -4,12 +4,26 @@ import sendResponse from '../../../shared/sendResponse';
 import { restaurantsService } from './restaurants.service';
 import httpStatus from 'http-status';
 
+// New Create Function for Restaurants
 const createRestaurants = catchAsync(async (req, res) => {
   const result = await restaurantsService.create(req.body);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,
     message: 'Restaurants created successfully!',
+    data: result,
+  });
+});
+
+// New Update Function for Restaurants
+const updateRestaurant = catchAsync(async (req, res) => {
+  const user  = req.user;
+
+  const result = await restaurantsService.updateRestaurantService(req.params.id, req.body, user);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Restaurants updated successfully!',
     data: result,
   });
 });
@@ -34,15 +48,7 @@ const getRestaurantsById = catchAsync(async (req, res) => {
   });
 });
 
-const updateRestaurants = catchAsync(async (req, res) => {
-  const result = await restaurantsService.update(req.params.id, req.body);
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: 'Restaurants updated successfully!',
-    data: result,
-  });
-});
+
 
 const deleteRestaurants = catchAsync(async (req, res) => {
   const result = await restaurantsService.remove(req.params.id);
@@ -58,6 +64,6 @@ export const restaurantsController = {
   createRestaurants,
   getAllRestaurantss,
   getRestaurantsById,
-  updateRestaurants,
+  updateRestaurant,
   deleteRestaurants,
 };

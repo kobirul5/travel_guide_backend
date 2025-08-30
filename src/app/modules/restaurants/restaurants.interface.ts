@@ -2,7 +2,7 @@
 export interface IMenuInput {
   foodName: string;
   price: number;              
-  foodPicture?: string[];    
+  foodPicture?: string;    
   items?: string[];           
 }
 
@@ -13,6 +13,6 @@ export interface IRestaurantCreateInput {
   whatsapp: string;
   instagram: string;
   description: string;
-  productImage?: string[];   
+  productImage?: string;   
   menus: IMenuInput[];     
 }
