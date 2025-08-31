@@ -4,6 +4,7 @@ import prisma from "../../../shared/prisma";
 import { IHotelCreateInput } from "./hotel.interface";
 import { Prisma, UserRole } from "@prisma/client";
 import { paginationHelper } from "../../../helpars/paginationHelper";
+import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
 type IGetAllOptions = {
   page?: number;
@@ -215,31 +216,77 @@ const updateHotelService = async ({
   });
 };
 
-const deleteHotelService = async (hotelId: string, userId: string) => {
+// const deleteHotelService = async (hotelId: string, userId: string) => {
 
- const user = await prisma.user.findUnique({ where: { id: userId } });
+//  const user = await prisma.user.findUnique({ where: { id: userId } });
 
+//   if (!user || user.role !== UserRole.ADMIN) {
+//     throw new ApiError(400, "Admin access required");
+//   }
+
+//   // Check if hotel exists
+//   const hotel = await prisma.hotels.findUnique({
+//     where: { id: hotelId },
+//   });
+
+//   if (!hotel) {
+//     throw new ApiError(404, "Hotel not found");
+//   }
+
+  
+
+//   // Delete hotel (cascade will delete related rooms if schema has onDelete: Cascade)
+//   await prisma.hotels.delete({
+//     where: { id: hotelId },
+//   });
+
+//   return {
+//     success: true,
+//     message: "Hotel and its rooms removed successfully",
+//   };
+// };
+
+
+const deleteHotelService = async ({ hotelId, userId }: { hotelId: string; userId: string }) => {
+  
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || user.role !== UserRole.ADMIN) {
-    throw new ApiError(400, "Admin access required");
+    throw new ApiError(httpStatus.NOT_FOUND, "Admin User not found!");
   }
 
-  // Check if hotel exists
-  const hotel = await prisma.hotels.findUnique({
+  // 2️ Check hotel exists & include rooms
+  const existingHotel = await prisma.hotels.findUnique({
     where: { id: hotelId },
+    include: { rooms: true },
   });
 
-  if (!hotel) {
-    throw new ApiError(404, "Hotel not found");
+  if (!existingHotel) throw new ApiError(httpStatus.NOT_FOUND, "Hotel not found!");
+
+  // 3️ Gather all images to delete
+  let imagesToDelete: string[] = [];
+
+  if (existingHotel.hotelImage) {
+    imagesToDelete.push(existingHotel.hotelImage);
   }
 
-  // Delete hotel (cascade will delete related rooms if schema has onDelete: Cascade)
-  await prisma.hotels.delete({
-    where: { id: hotelId },
+  existingHotel.rooms.forEach((room) => {
+    if (room.roomPictures && room.roomPictures.length > 0) {
+      imagesToDelete.push(...room.roomPictures);
+    }
   });
+
+  // 4️Delete images from DigitalOcean
+  for (const url of imagesToDelete) {
+    await deleteImageFromDigitalOcean(url);
+  }
+
+  // 5️ Delete hotel (cascade deletes rooms if schema has onDelete: Cascade)
+  await prisma.hotels.delete({ where: { id: hotelId } });
 
   return {
     success: true,
-    message: "Hotel and its rooms removed successfully",
+    message: "Hotel and all related rooms removed successfully",
+    imagesDeleted: imagesToDelete,
   };
 };
 

@@ -17,7 +17,7 @@ export async function deleteImageFromDigitalOcean(imageUrl: string): Promise<boo
     const key = imageUrl.split(`${bucketName}/`)[1];
 
     if (!key) {
-      console.warn(`⚠️ Could not extract key from URL: ${imageUrl}`);
+      console.warn(` Could not extract key from URL: ${imageUrl}`);
       return false;
     }
 
@@ -28,7 +28,7 @@ export async function deleteImageFromDigitalOcean(imageUrl: string): Promise<boo
 
     await s3.send(command);
 
-    console.log(`✅ Deleted: ${key}`);
+    console.log(` Deleted: ${key}`);
     return true;
   } catch (err: any) {
     console.error(" Delete failed:", err.message || err);
