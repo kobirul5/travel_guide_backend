@@ -30,7 +30,7 @@ const updateRestaurant = catchAsync(async (req, res) => {
 
 const getAllRestaurantss = catchAsync(async (req, res) => {
   const userId = req.user.id;
-  const result = await restaurantsService.getAll(userId);
+  const result = await restaurantsService.getAll(userId, req.query);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
