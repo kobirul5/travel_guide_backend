@@ -109,7 +109,10 @@ const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
 };
 
 const getById = async (id: string) => {
-  const item = await prisma.hotels.findUnique({ where: { id } });
+  const item = await prisma.hotels.findUnique({ 
+    where: { id } ,
+    include: { rooms: true }
+  });
   if (!item) throw new ApiError(httpStatus.NOT_FOUND,'Hotels not found!');
   return item;
 };
@@ -216,39 +219,10 @@ const updateHotelService = async ({
   });
 };
 
-// const deleteHotelService = async (hotelId: string, userId: string) => {
-
-//  const user = await prisma.user.findUnique({ where: { id: userId } });
-
-//   if (!user || user.role !== UserRole.ADMIN) {
-//     throw new ApiError(400, "Admin access required");
-//   }
-
-//   // Check if hotel exists
-//   const hotel = await prisma.hotels.findUnique({
-//     where: { id: hotelId },
-//   });
-
-//   if (!hotel) {
-//     throw new ApiError(404, "Hotel not found");
-//   }
-
-  
-
-//   // Delete hotel (cascade will delete related rooms if schema has onDelete: Cascade)
-//   await prisma.hotels.delete({
-//     where: { id: hotelId },
-//   });
-
-//   return {
-//     success: true,
-//     message: "Hotel and its rooms removed successfully",
-//   };
-// };
 
 
 const deleteHotelService = async ({ hotelId, userId }: { hotelId: string; userId: string }) => {
-  
+
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || user.role !== UserRole.ADMIN) {
     throw new ApiError(httpStatus.NOT_FOUND, "Admin User not found!");
