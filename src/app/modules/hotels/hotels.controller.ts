@@ -50,7 +50,8 @@ const updateHotels = catchAsync(async (req, res) => {
 });
 
 const deleteHotels = catchAsync(async (req, res) => {
-  const result = await hotelsService.remove(req.params.id);
+  const userId = req.user.id;
+  const result = await hotelsService.deleteHotelService(req.params.id, userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

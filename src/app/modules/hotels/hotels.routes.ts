@@ -20,8 +20,12 @@ router.patch(
     hotelsController.updateHotels
 );
 
+router.delete(
+    '/delete/:id',
+    auth(UserRole.ADMIN), 
+    hotelsController.deleteHotels
+);
 router.get('/', hotelsController.getAllHotelss);
 router.get('/:id', hotelsController.getHotelsById);
-router.delete('/:id', hotelsController.deleteHotels);
 
 export const hotelsRoutes = router;

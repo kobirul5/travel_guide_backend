@@ -162,8 +162,32 @@ const updateHotelService = async ({
   });
 };
 
-const remove = async (id: string) => {
-  return await prisma.hotels.delete({ where: { id } });
+const deleteHotelService = async (hotelId: string, userId: string) => {
+
+ const user = await prisma.user.findUnique({ where: { id: userId } });
+
+  if (!user || user.role !== UserRole.ADMIN) {
+    throw new ApiError(400, "Admin access required");
+  }
+
+  // Check if hotel exists
+  const hotel = await prisma.hotels.findUnique({
+    where: { id: hotelId },
+  });
+
+  if (!hotel) {
+    throw new ApiError(404, "Hotel not found");
+  }
+
+  // Delete hotel (cascade will delete related rooms if schema has onDelete: Cascade)
+  await prisma.hotels.delete({
+    where: { id: hotelId },
+  });
+
+  return {
+    success: true,
+    message: "Hotel and its rooms removed successfully",
+  };
 };
 
 export const hotelsService = {
@@ -171,5 +195,5 @@ export const hotelsService = {
   getAll,
   getById,
   updateHotelService,
-  remove,
+  deleteHotelService,
 };
