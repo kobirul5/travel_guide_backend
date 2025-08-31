@@ -37,7 +37,10 @@ const getHotelsById = catchAsync(async (req, res) => {
 });
 
 const updateHotels = catchAsync(async (req, res) => {
-  const result = await hotelsService.update(req.params.id, req.body);
+  const data = req.body;
+  const user = req.user;
+  const hotelId = req.params.id;
+  const result = await hotelsService.updateHotelService({hotelId, data, user});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

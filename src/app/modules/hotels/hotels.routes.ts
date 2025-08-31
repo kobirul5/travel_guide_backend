@@ -13,7 +13,12 @@ router.post(
     validateRequest(hotelsValidation.createSchema),
     hotelsController.createHotels
 );
-router.put('/:id', validateRequest, hotelsController.updateHotels);
+router.patch(
+    '/update/:id', 
+    auth(UserRole.ADMIN),
+    validateRequest(hotelsValidation.updateSchema), 
+    hotelsController.updateHotels
+);
 
 router.get('/', hotelsController.getAllHotelss);
 router.get('/:id', hotelsController.getHotelsById);
