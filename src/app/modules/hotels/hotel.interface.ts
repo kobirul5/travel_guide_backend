@@ -1,0 +1,24 @@
+export interface IHotelCreateInput {
+  name: string;
+  address: string;
+  whatsapp?: string;
+  phone?: string;
+  instagram?: string;
+  description?: string;
+  hotelImage?: string;
+  rooms?: IHotelRoom[];
+}
+
+export interface IHotelRoom  {
+    roomName: string;
+    beds: number;
+    washrooms: number;
+    pariking?: boolean;
+    gym?: boolean;
+    swimmingPool?: boolean;
+    wifi?: boolean;
+    ac?: boolean;
+    breakfast?: boolean;
+    price: number;
+    roomPictures?: string[];
+  }

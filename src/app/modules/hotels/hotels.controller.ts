@@ -5,7 +5,9 @@ import { hotelsService } from './hotels.service';
 import httpStatus from 'http-status';
 
 const createHotels = catchAsync(async (req, res) => {
-  const result = await hotelsService.create(req.body);
+  const data = req.body;
+  const userId = req.user.id;
+  const result = await hotelsService.createHotelService({data, userId});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,
