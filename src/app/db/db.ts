@@ -27,22 +27,6 @@ export const initiateSuperAdmin = async () => {
       },
     });
 
-    // await prisma.user.upsert({
-    //   where: { email: email },
-    //   update: {
-    //     password: hashedPassword,
-    //     status: UserStatus.ACTIVE,
-    //     role: UserRole.ADMIN, // or SUPERADMIN if exists
-    //   },
-    //   create: {
-    //     email: email,
-    //     phoneNumber: "1234567890",
-    //     password: hashedPassword,
-    //     status: UserStatus.ACTIVE,
-    //     role: UserRole.ADMIN, // or SUPERADMIN if exists
-    //   },
-    // });
-
     console.log("Super admin created or updated successfully");
   } catch (error) {
     console.error("Failed to initiate super admin:", error);

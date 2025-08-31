@@ -34,6 +34,7 @@ model User {
   Review        Review[]
 }
 
+// restaurant and menu models
 model Restaurants {
   id           String           @id @default(auto()) @map("_id") @db.ObjectId
   name         String           @default("")
@@ -41,7 +42,7 @@ model Restaurants {
   whatsapp     String           @default("")
   instagram    String           @default("")
   description  String           @default("")
-  productImage String         @default("")
+  productImage String           @default("")
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
   //relations
@@ -52,7 +53,7 @@ model RestaurantMenu {
   id           String      @id @default(auto()) @map("_id") @db.ObjectId
   foodName     String
   price        Float
-  foodPicture  String    @default("")
+  foodPicture  String      @default("")
   items        String[]    @default([])
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
@@ -60,6 +61,46 @@ model RestaurantMenu {
   restaurant   Restaurants @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   restaurantId String      @db.ObjectId
 }
+
+// restaurant and menu models end
+
+// hotel and room models
+model Hotels {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  name        String      @default("")
+  address     String      @default("")
+  whatsapp    String      @default("")
+  phone       String      @default("")
+  instagram   String      @default("")
+  description String      @default("")
+  hotelImage  String      @default("")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  //relations
+  rooms       HotelRoom[]
+}
+
+model HotelRoom {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  roomName   String
+  beds     Int
+  washrooms  Int
+  pariking    Boolean  @default(false)
+  gym        Boolean  @default(false)
+  swimmingPool Boolean  @default(false)
+  wifi       Boolean  @default(false)
+  ac         Boolean  @default(false)
+  breakfast  Boolean  @default(false)
+  price      Float
+  roomPictures String[] @default([])
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  //relations
+  hotel      Hotels   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotelId    String   @db.ObjectId
+}
+// hotel and room models end
 
 model Room {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId

@@ -20,7 +20,7 @@ router.patch(
     validateRequest(restaurantsValidation.updateSchema),
     restaurantsController.updateRestaurant
 );
-router.get('/',auth(), restaurantsController.getAllRestaurantss);
+router.get('/', auth(), restaurantsController.getAllRestaurantss);
 
 router.get('/:id', auth(), restaurantsController.getRestaurantsById);
 router.delete('/:id',
