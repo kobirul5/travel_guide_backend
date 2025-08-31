@@ -7,6 +7,8 @@ import { UserRole } from '@prisma/client';
 
 const router = Router();
 
+router.get('/', hotelsController.getAllHotelss);
+
 router.post(
     '/create',
     auth(UserRole.ADMIN),
@@ -25,7 +27,7 @@ router.delete(
     auth(UserRole.ADMIN), 
     hotelsController.deleteHotels
 );
-router.get('/', hotelsController.getAllHotelss);
+
 router.get('/:id', hotelsController.getHotelsById);
 
 export const hotelsRoutes = router;

@@ -2,7 +2,16 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { IHotelCreateInput } from "./hotel.interface";
-import { UserRole } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
+import { paginationHelper } from "../../../helpars/paginationHelper";
+
+type IGetAllOptions = {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  search?: string;
+};
 
 
 const createHotelService = async ({data, userId}: {data: IHotelCreateInput, userId: string}) => {
@@ -50,8 +59,52 @@ const createHotelService = async ({data, userId}: {data: IHotelCreateInput, user
 };
 
 
-const getAll = async () => {
-  return await prisma.hotels.findMany();
+const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+
+  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+
+
+  const searchFilter: Prisma.HotelsWhereInput = options.search
+    ? {
+        OR: [
+          { name: { contains: options.search, mode: "insensitive" } },
+          { address: { contains: options.search, mode: "insensitive" } },
+          { description: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+
+  const items = await prisma.hotels.findMany({
+    where: searchFilter,
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+    include: { rooms: true },
+  });
+
+  if (!items || items.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Hotels not found!");
+  }
+
+
+  const total = await prisma.hotels.count({ where: searchFilter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: items,
+  };
 };
 
 const getById = async (id: string) => {
@@ -192,7 +245,7 @@ const deleteHotelService = async (hotelId: string, userId: string) => {
 
 export const hotelsService = {
   createHotelService,
-  getAll,
+  getAllHotels,
   getById,
   updateHotelService,
   deleteHotelService,
