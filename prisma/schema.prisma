@@ -96,12 +96,12 @@ model HotelRoom {
 
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
-  //relations
+  //relations 
   hotel      Hotels   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   hotelId    String   @db.ObjectId
 }
 // hotel and room models end
-
+ 
 model Room {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   senderId   String   @db.ObjectId

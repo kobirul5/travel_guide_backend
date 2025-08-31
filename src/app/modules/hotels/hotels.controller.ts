@@ -1,0 +1,63 @@
+;
+import catchAsync from '../../../shared/catchAsync';
+import sendResponse from '../../../shared/sendResponse';
+import { hotelsService } from './hotels.service';
+import httpStatus from 'http-status';
+
+const createHotels = catchAsync(async (req, res) => {
+  const result = await hotelsService.create(req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: 'Hotels created successfully!',
+    data: result,
+  });
+});
+
+const getAllHotelss = catchAsync(async (req, res) => {
+  const result = await hotelsService.getAll();
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hotelss fetched successfully!',
+    data: result,
+  });
+});
+
+const getHotelsById = catchAsync(async (req, res) => {
+  const result = await hotelsService.getById(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hotels fetched successfully!',
+    data: result,
+  });
+});
+
+const updateHotels = catchAsync(async (req, res) => {
+  const result = await hotelsService.update(req.params.id, req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hotels updated successfully!',
+    data: result,
+  });
+});
+
+const deleteHotels = catchAsync(async (req, res) => {
+  const result = await hotelsService.remove(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hotels deleted successfully!',
+    data: result,
+  });
+});
+
+export const hotelsController = {
+  createHotels,
+  getAllHotelss,
+  getHotelsById,
+  updateHotels,
+  deleteHotels,
+};
