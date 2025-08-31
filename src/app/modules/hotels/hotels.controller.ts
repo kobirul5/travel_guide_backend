@@ -29,7 +29,9 @@ const getAllHotelss = catchAsync(async (req, res) => {
 });
 
 const getHotelsById = catchAsync(async (req, res) => {
-  const result = await hotelsService.getById(req.params.id);
+  const userId = req.user.id;
+  const hotelId = req.params.id;
+  const result = await hotelsService.getById({hotelId, userId});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

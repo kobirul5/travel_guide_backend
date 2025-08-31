@@ -28,6 +28,10 @@ router.delete(
     hotelsController.deleteHotels
 );
 
-router.get('/single/:id', hotelsController.getHotelsById);
+router.get(
+    '/single/:id',
+    auth(),
+    hotelsController.getHotelsById
+);
 
 export const hotelsRoutes = router;

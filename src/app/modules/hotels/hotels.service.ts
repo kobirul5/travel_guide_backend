@@ -108,9 +108,14 @@ const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
   };
 };
 
-const getById = async (id: string) => {
+const getById = async ({hotelId, userId}: {hotelId: string, userId: string}) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  
   const item = await prisma.hotels.findUnique({ 
-    where: { id } ,
+    where: { id: hotelId } ,
     include: { rooms: true }
   });
   if (!item) throw new ApiError(httpStatus.NOT_FOUND,'Hotels not found!');
