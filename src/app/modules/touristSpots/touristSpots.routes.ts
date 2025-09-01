@@ -36,7 +36,7 @@ router.put(
     touristSpotsController.updateTouristSpots
 );
 router.delete(
-    '/:id',
+    '/delete/:id',
     auth(UserRole.ADMIN),
     touristSpotsController.deleteTouristSpots
 );

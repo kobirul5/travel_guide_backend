@@ -4,7 +4,8 @@ import { fileUploader } from "../../../helpars/fileUploader";
 import prisma from "../../../shared/prisma";
 import { CreateTouristSpotParams, IGetAllOptions, ITouristSpot } from "./touristSpots.interface";
 import { paginationHelper } from "../../../helpars/paginationHelper";
-import { Prisma } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
+import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
 
 
@@ -132,8 +133,39 @@ const update = async (id: string, data: any) => {
   });
 };
 
-const remove = async (id: string) => {
-  return await prisma.touristSpot.delete({ where: { id } });
+ const deleteTouristSpot = async ({touristSpotId,userId}:{touristSpotId:string,userId:string}) => {
+  // 1️ Validate admin user
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || user.role !== UserRole.ADMIN) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Admin User not found!");
+  }
+
+  // 2️ Check tourist spot exists
+  const existingSpot = await prisma.touristSpot.findUnique({
+    where: { id: touristSpotId },
+  });
+  if (!existingSpot) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Tourist Spot not found!");
+  }
+
+  // 3️ Gather all media URLs to delete
+  const mediaToDelete: string[] = [];
+
+  if (existingSpot.videoLink) mediaToDelete.push(existingSpot.videoLink);
+  if (existingSpot.images && existingSpot.images.length > 0) {
+    mediaToDelete.push(...existingSpot.images);
+  }
+
+  // 4️ Delete each media from DigitalOcean
+  for (const url of mediaToDelete) {
+    await deleteImageFromDigitalOcean(url);
+  }
+
+  // 5️ Delete the tourist spot from DB
+  await prisma.touristSpot.delete({ where: { id: touristSpotId } });
+
+  // 6️ Return summary
+  return null
 };
 
 export const touristSpotService = {
@@ -141,5 +173,5 @@ export const touristSpotService = {
   getAllTouristSpots,
   getTouristSpotById,
   update,
-  remove,
+  deleteTouristSpot,
 };

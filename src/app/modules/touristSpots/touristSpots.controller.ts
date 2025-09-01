@@ -56,7 +56,11 @@ const updateTouristSpots = catchAsync(async (req, res) => {
 });
 
 const deleteTouristSpots = catchAsync(async (req, res) => {
-  const result = await touristSpotService.remove(req.params.id);
+
+  const userId = req.user?.id;
+  const touristSpotId = req.params.id;
+
+  const result = await touristSpotService.deleteTouristSpot({touristSpotId,userId} );
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
