@@ -1,0 +1,63 @@
+
+import httpStatus from 'http-status';
+import catchAsync from '../../../shared/catchAsync';
+import { touristSpotService } from './touristSpots.service';
+import sendResponse from '../../../shared/sendResponse';
+
+const createTouristSpots = catchAsync(async (req, res) => {
+  const result = await touristSpotService.create(req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: 'TouristSpots created successfully!',
+    data: result,
+  });
+});
+
+const getAllTouristSpotss = catchAsync(async (req, res) => {
+  const result = await touristSpotService.getAll();
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'TouristSpotss fetched successfully!',
+    data: result,
+  });
+});
+
+const getTouristSpotsById = catchAsync(async (req, res) => {
+  const result = await touristSpotService.getById(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'TouristSpots fetched successfully!',
+    data: result,
+  });
+});
+
+const updateTouristSpots = catchAsync(async (req, res) => {
+  const result = await touristSpotService.update(req.params.id, req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'TouristSpots updated successfully!',
+    data: result,
+  });
+});
+
+const deleteTouristSpots = catchAsync(async (req, res) => {
+  const result = await touristSpotService.remove(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'TouristSpots deleted successfully!',
+    data: result,
+  });
+});
+
+export const touristSpotsController = {
+  createTouristSpots,
+  getAllTouristSpotss,
+  getTouristSpotsById,
+  updateTouristSpots,
+  deleteTouristSpots,
+};
