@@ -1,13 +1,44 @@
 import { Router } from 'express';
 import { touristSpotsController } from './touristSpots.controller';
 import validateRequest from '../../middlewares/validateRequest';
+import auth from '../../middlewares/auth';
+import { UserRole } from '@prisma/client';
+import { touristSpotsValidation } from './touristSpots.validation';
+import { fileUploader } from '../../../helpars/fileUploader';
 
 const router = Router();
 
-router.post('/', validateRequest, touristSpotsController.createTouristSpots);
-router.get('/', touristSpotsController.getAllTouristSpotss);
-router.get('/:id', touristSpotsController.getTouristSpotsById);
-router.put('/:id', validateRequest, touristSpotsController.updateTouristSpots);
-router.delete('/:id', touristSpotsController.deleteTouristSpots);
+router.post(
+    '/create',
+    auth(UserRole.ADMIN),
+    fileUploader.upload.fields([
+    { name: "images", maxCount: 10 },
+    { name: "video", maxCount: 1 },
+  ]),
+    // validateRequest(touristSpotsValidation.createSchema),
+    touristSpotsController.createTouristSpots
+);
+router.get(
+    '/',
+    auth(),
+    touristSpotsController.getAllTouristSpotss
+);
+router.get(
+    '/:id',
+    auth(),
+    touristSpotsController.getTouristSpotsById
+);
+
+router.put(
+    '/update/:id',
+    auth(UserRole.ADMIN),
+    validateRequest,
+    touristSpotsController.updateTouristSpots
+);
+router.delete(
+    '/:id',
+    auth(UserRole.ADMIN),
+    touristSpotsController.deleteTouristSpots
+);
 
 export const touristSpotsRoutes = router;

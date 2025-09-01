@@ -113,7 +113,7 @@ model TouristSpot {
   youtubeLink String[] @default([])
   videoLink   String   @default("")
   images      String[] @default([])
-  entryFee    Float
+  entryFee    Float?   @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

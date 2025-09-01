@@ -3,6 +3,7 @@ import { AuthRoutes } from "../modules/Auth/auth.routes";
 import { userRoutes } from "../modules/User/user.route";
 import { restaurantsRoutes } from "../modules/restaurants/restaurants.routes";
 import { hotelsRoutes } from "../modules/hotels/hotels.routes";
+import { touristSpotsRoutes } from "../modules/touristSpots/touristSpots.routes";
 
 
 const router = express.Router();
@@ -23,6 +24,10 @@ const moduleRoutes = [
   {
     path: "/hotels",
     route: hotelsRoutes
+  },
+  {
+    path: "/touristSpots",
+    route: touristSpotsRoutes
   }
   
 ];

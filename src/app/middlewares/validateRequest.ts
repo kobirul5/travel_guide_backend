@@ -5,6 +5,9 @@ const validateRequest =
   (schema: AnyZodObject) =>
   async (req: Request, res: Response, next: NextFunction) => {
     try {
+      if(req.body.data){
+        req.body = JSON.parse(req.body.data);
+      }
       await schema.parseAsync(req.body);
       return next();
     } catch (err) {

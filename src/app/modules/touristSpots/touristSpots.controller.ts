@@ -5,7 +5,12 @@ import { touristSpotService } from './touristSpots.service';
 import sendResponse from '../../../shared/sendResponse';
 
 const createTouristSpots = catchAsync(async (req, res) => {
-  const result = await touristSpotService.create(req.body);
+
+  const parsedData = JSON.parse(req.body.data);
+  const imagesFiles = (req.files as any)?.images || [];
+  const videoFile = (req.files as any)?.video?.[0];
+
+  const result = await touristSpotService.createTouristSpot({parsedData, imagesFiles, videoFile});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,

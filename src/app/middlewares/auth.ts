@@ -40,9 +40,9 @@ const auth = (...roles: string[]) => {
         throw new ApiError(httpStatus.FORBIDDEN, "Your account is blocked!");
       }
 
-      if (user.status === "SUSPENDED") {
-        throw new ApiError(httpStatus.FORBIDDEN, "Your account is suspended!");
-      }
+      // if (user.status === "SUSPENDED") {
+      //   throw new ApiError(httpStatus.FORBIDDEN, "Your account is suspended!");
+      // }
 
       req.user = verifiedUser as JwtPayload;
 
