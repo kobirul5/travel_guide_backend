@@ -32,11 +32,15 @@ const getAllTouristSpotss = catchAsync(async (req, res) => {
 });
 
 const getTouristSpotsById = catchAsync(async (req, res) => {
-  const result = await touristSpotService.getById(req.params.id);
+
+  const touristSpotId = req.params.id;
+  const userId = req.user?.id;
+
+  const result = await touristSpotService.getTouristSpotById({touristSpotId, userId});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'TouristSpots fetched successfully!',
+    message: 'TouristSpot fetched successfully!',
     data: result,
   });
 });

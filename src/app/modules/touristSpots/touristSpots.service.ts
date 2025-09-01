@@ -104,10 +104,24 @@ export const getAllTouristSpots = async (options: IGetAllOptions = {}, userId: s
   };
 };
 
-const getById = async (id:string) => {
-  const item = await prisma.touristSpot.findUnique({ where: { id } });
-  if (!item) throw new Error('touristSpot not found!');
-  return item;
+const getTouristSpotById = async ({
+  touristSpotId,
+  userId,
+}: {
+  touristSpotId: string;
+  userId: string;
+}) => {
+  // 1️⃣ Validate user exists
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  // 2️⃣ Fetch the tourist spot
+  const spot = await prisma.touristSpot.findUnique({
+    where: { id: touristSpotId },
+  });
+  if (!spot) throw new ApiError(httpStatus.NOT_FOUND, "TouristSpot not found!");
+
+  return spot;
 };
 
 
@@ -125,7 +139,7 @@ const remove = async (id: string) => {
 export const touristSpotService = {
   createTouristSpot,
   getAllTouristSpots,
-  getById,
+  getTouristSpotById,
   update,
   remove,
 };

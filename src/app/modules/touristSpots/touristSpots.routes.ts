@@ -24,7 +24,7 @@ router.get(
     touristSpotsController.getAllTouristSpotss
 );
 router.get(
-    '/:id',
+    '/tourist-spot/:id',
     auth(),
     touristSpotsController.getTouristSpotsById
 );
