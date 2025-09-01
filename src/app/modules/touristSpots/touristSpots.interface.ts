@@ -9,3 +9,19 @@ export interface ITouristSpot {
   images: string[];
   entryFee: number;       
 }
+
+
+export interface IGetAllOptions {
+  page?: number;
+  limit?: number;
+  sortBy?: keyof ITouristSpot;
+  sortOrder?: "asc" | "desc";
+  search?: string;
+}
+
+
+export interface CreateTouristSpotParams {
+  parsedData: any;           
+  imagesFiles: Express.Multer.File[]; 
+  videoFile?: Express.Multer.File;    
+}

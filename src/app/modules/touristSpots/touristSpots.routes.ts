@@ -19,7 +19,7 @@ router.post(
     touristSpotsController.createTouristSpots
 );
 router.get(
-    '/',
+    '/all-spots',
     auth(),
     touristSpotsController.getAllTouristSpotss
 );

@@ -20,7 +20,9 @@ const createTouristSpots = catchAsync(async (req, res) => {
 });
 
 const getAllTouristSpotss = catchAsync(async (req, res) => {
-  const result = await touristSpotService.getAll();
+  const options = req.query;
+  const userId = req.user?.id;
+  const result = await touristSpotService.getAllTouristSpots(options, userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

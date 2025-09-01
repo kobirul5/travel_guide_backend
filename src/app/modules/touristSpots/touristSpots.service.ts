@@ -1,13 +1,12 @@
+import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { fileUploader } from "../../../helpars/fileUploader";
 import prisma from "../../../shared/prisma";
-import { ITouristSpot } from "./touristSpots.interface";
+import { CreateTouristSpotParams, IGetAllOptions, ITouristSpot } from "./touristSpots.interface";
+import { paginationHelper } from "../../../helpars/paginationHelper";
+import { Prisma } from "@prisma/client";
 
-interface CreateTouristSpotParams {
-  parsedData: any;           
-  imagesFiles: Express.Multer.File[]; 
-  videoFile?: Express.Multer.File;    
-}
+
 
  const createTouristSpot = async ({
   parsedData,
@@ -58,8 +57,51 @@ interface CreateTouristSpotParams {
 
   return createdSpot;
 };
-const getAll = async () => {
-  return await prisma.touristSpot.findMany();
+
+
+export const getAllTouristSpots = async (options: IGetAllOptions = {}, userId: string) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+
+  const { skip, limit, sortBy = "createdAt", sortOrder = "desc", page = 1 } =
+    paginationHelper.calculatePagination(options);
+
+  const searchFilter: Prisma.TouristSpotWhereInput = options.search
+    ? {
+        OR: [
+          { name: { contains: options.search, mode: "insensitive" } },
+          { adress: { contains: options.search, mode: "insensitive" } },
+          { description: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+  const items = await prisma.touristSpot.findMany({
+    where: searchFilter,
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+  });
+
+  if (!items || items.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Tourist spots not found!");
+  }
+
+  const total = await prisma.touristSpot.count({ where: searchFilter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: items,
+  };
 };
 
 const getById = async (id:string) => {
@@ -82,7 +124,7 @@ const remove = async (id: string) => {
 
 export const touristSpotService = {
   createTouristSpot,
-  getAll,
+  getAllTouristSpots,
   getById,
   update,
   remove,
