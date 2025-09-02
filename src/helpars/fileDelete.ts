@@ -36,6 +36,28 @@ export async function deleteImageFromDigitalOcean(imageUrl: string): Promise<boo
   }
 }
 
+
+export async function deleteImagesFromDigitalOcean(
+  imageUrls: string[]
+): Promise<{ success: string[]; failed: string[] }> {
+  const success: string[] = [];
+  const failed: string[] = [];
+
+  for (const url of imageUrls) {
+    const isDeleted = await deleteImageFromDigitalOcean(url);
+    if (isDeleted) {
+      success.push(url);
+    } else {
+      failed.push(url);
+    }
+  }
+
+  return { success, failed };
+}
+
+
+
+
 // // Example usage:
 // const urls = [
 //   "https://nyc3.digitaloceanspaces.com/freashstart/fresh-start/1756573312345_7cbf4392-ba67-4c62-84cc-ccbcfdfaa510_test.jpg",
