@@ -41,7 +41,12 @@ const getSponsorServiceById = catchAsync(async (req, res) => {
 });
 
 const updateSponsorService = catchAsync(async (req, res) => {
-  const result = await sponsorServiceService.update(req.params.id, req.body);
+
+  const id = req.params.id;
+  const parsedData = req.body;
+  const imagesFiles = (req.files as any)?.images || [];
+
+  const result = await sponsorServiceService.updateSponsorService({ id, parsedData, imagesFiles,});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

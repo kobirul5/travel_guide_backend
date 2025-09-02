@@ -15,3 +15,9 @@ export interface ICreateSponsorServiceParams {
   userId: string;
   imagesFiles?: Express.Multer.File[];
 }
+
+export interface UpdateSponsorServiceParams {
+  id: string;
+  parsedData: Partial<ISponsorService>;
+  imagesFiles?: Express.Multer.File[];
+}

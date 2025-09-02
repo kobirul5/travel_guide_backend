@@ -25,7 +25,9 @@ router.get(
 );
 router.patch(
     '/update/:id', 
-    validateRequest, 
+    auth(UserRole.ADMIN),
+    fileUploader.uploadMultipleImage,
+    validateRequest(sponsorServiceValidation.updateSchema), 
     sponsorServiceController.updateSponsorService
 );
 router.delete(

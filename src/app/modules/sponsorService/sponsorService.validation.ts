@@ -15,7 +15,6 @@ const updateSchema = z.object({
   address: z.string().optional(),
   phone: z.string().optional(),
   facilities: z.array(z.string()).optional(),
-  images: z.array(z.string().url()).optional(),
 });
 
 export const sponsorServiceValidation = {

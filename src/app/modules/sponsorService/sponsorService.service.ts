@@ -1,8 +1,9 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ICreateSponsorServiceParams, ISponsorService } from "./sponsorService.interface ";
+import { ICreateSponsorServiceParams, ISponsorService, UpdateSponsorServiceParams } from "./sponsorService.interface ";
 import { fileUploader } from "../../../helpars/fileUploader";
+import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
 
 
 const createSponsorService = async ({
@@ -60,12 +61,54 @@ const getById = async (id: string) => {
   return item;
 };
 
-const update = async (id: string, data: any) => {
-  return await prisma.sponsorService.update({
+
+
+const updateSponsorService = async ({
+  id,
+  parsedData,
+  imagesFiles,
+}: UpdateSponsorServiceParams) => {
+  // Find existing record
+  const existingService = await prisma.sponsorService.findUnique({
     where: { id },
-    data,
   });
+
+
+  if (!existingService) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Sponsor Service not found.");
+  }
+
+  // Upload new images (if any) and merge with old images
+  let finalImages: string[] =  [];
+  if (imagesFiles && imagesFiles.length > 0) {
+    const uploadedImages = await Promise.all(
+      imagesFiles.map((file) =>
+        fileUploader.uploadToDigitalOcean(file).then((res) => res.Location),
+        deleteImagesFromDigitalOcean(existingService.images)
+      )
+    );
+    finalImages = [...finalImages, ...uploadedImages];
+  }
+
+  // Prepare data to update
+  const dataToUpdate: Partial<ISponsorService> = {
+    ...parsedData,
+    images: finalImages,
+  };
+
+  // Update record
+  const updatedService = await prisma.sponsorService.update({
+    where: { id },
+    data: dataToUpdate,
+  });
+
+  if (!updatedService) {
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update Sponsor Service.");
+  }
+
+  return updatedService;
 };
+
 
 const remove = async (id: string) => {
   return await prisma.sponsorService.delete({ where: { id } });
@@ -75,6 +118,6 @@ export const sponsorServiceService = {
   createSponsorService,
   getAll,
   getById,
-  update,
+  updateSponsorService,
   remove,
 };
