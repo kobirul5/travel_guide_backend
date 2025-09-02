@@ -6,11 +6,12 @@ import httpStatus from 'http-status';
 
 const createSponsorService = catchAsync(async (req, res) => {
 
-  const data = req.body;
+  const data = req.body
   const userId = req.user.id;
+  const imagesFiles = (req.files as any)?.images || [];
 
 
-  const result = await sponsorServiceService.create({data, userId});
+  const result = await sponsorServiceService.createSponsorService({data, userId, imagesFiles});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,

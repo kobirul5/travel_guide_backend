@@ -9,3 +9,9 @@ export interface ISponsorService {
   createdAt?: Date;             
   updatedAt?: Date;             
 }
+
+export interface ICreateSponsorServiceParams {
+  data: ISponsorService;
+  userId: string;
+  imagesFiles?: Express.Multer.File[];
+}

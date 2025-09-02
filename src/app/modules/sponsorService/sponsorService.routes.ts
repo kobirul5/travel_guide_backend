@@ -4,12 +4,14 @@ import validateRequest from '../../middlewares/validateRequest';
 import auth from '../../middlewares/auth';
 import { UserRole } from '@prisma/client';
 import { sponsorServiceValidation } from './sponsorService.validation';
+import { fileUploader } from '../../../helpars/fileUploader';
 
 const router = Router();
 
 router.post(
     '/create', 
     auth(UserRole.ADMIN),
+    fileUploader.uploadMultipleImage,
     validateRequest(sponsorServiceValidation.createSchema),
     sponsorServiceController.createSponsorService
 );

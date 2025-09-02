@@ -1,19 +1,53 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ISponsorService } from "./sponsorService.interface ";
+import { ICreateSponsorServiceParams, ISponsorService } from "./sponsorService.interface ";
+import { fileUploader } from "../../../helpars/fileUploader";
 
 
-const create = async ({data, userId, file}:{ data: ISponsorService, userId: string; file?: Express.Multer.File}) => {
+const createSponsorService = async ({
+  data,
+  userId,
+  imagesFiles,
+}: ICreateSponsorServiceParams) => {
+  
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) throw new ApiError(httpStatus.NOT_FOUND,'User not found!');
-  if(user.role !== 'ADMIN') throw new ApiError(httpStatus.UNAUTHORIZED,'Unauthorized!, Only Admin can create!');
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+  if (user.role !== "ADMIN")
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Unauthorized! Only Admin can create!"
+    );
 
+    if (!imagesFiles || imagesFiles.length === 0) {
+      throw new ApiError(400, "Data is required.");
+    }
+  
+  let uploadedImages: string[] = [];
+  if (imagesFiles && imagesFiles.length > 0) {
+    uploadedImages = await Promise.all(
+      imagesFiles.map((file) =>
+        fileUploader.uploadToDigitalOcean(file).then((res) => res.Location)
+      )
+    );
+  }
 
+  // Combine parsed data with uploaded images
+  const dataToSave: ISponsorService = {
+    ...data,
+    images: uploadedImages as string[],
+  };
 
+  // Save to database
+  const createdService = await prisma.sponsorService.create({
+    data: dataToSave,
+  });
 
+  if (!createdService) {
+    throw new ApiError(500, "Failed to create Sponsor Service.");
+  }
 
-  return await prisma.sponsorService.create({ data });
+  return createdService;
 };
 
 const getAll = async () => {
@@ -38,7 +72,7 @@ const remove = async (id: string) => {
 };
 
 export const sponsorServiceService = {
-  create,
+  createSponsorService,
   getAll,
   getById,
   update,
