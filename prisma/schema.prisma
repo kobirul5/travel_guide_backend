@@ -134,6 +134,18 @@ model Room {
   @@map("rooms")
 }
 
+model SponsorService {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  sponsorName String   @default("")
+  category    String   @default("")
+  address     String   @default("")
+  phone       String   @default("")
+  facilities  String[] // array of facility descriptions
+  images      String[] // array of image URLs
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 model Chat {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   senderId   String   @db.ObjectId
