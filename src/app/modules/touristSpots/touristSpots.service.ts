@@ -166,7 +166,7 @@ const updateTouristSpot = async ({
     ...parsedData,
     images: finalImages,
     videoLink: finalVideo,
-    entryFee: parsedData.entryFee ?? existingSpot.entryFee,
+    entryFee: parsedData.entryFee ?? existingSpot.entryFee ?? 0,
   };
 
   // Update record
