@@ -4,6 +4,7 @@ import { userRoutes } from "../modules/User/user.route";
 import { restaurantsRoutes } from "../modules/restaurants/restaurants.routes";
 import { hotelsRoutes } from "../modules/hotels/hotels.routes";
 import { touristSpotsRoutes } from "../modules/touristSpots/touristSpots.routes";
+import { fileUploadRoutes } from "../modules/fileUpload/fileUpload.routes";
 
 
 const router = express.Router();
@@ -28,6 +29,10 @@ const moduleRoutes = [
   {
     path: "/touristSpots",
     route: touristSpotsRoutes
+  },
+  {
+    path: "/file-uploads",
+    route: fileUploadRoutes
   }
   
 ];
