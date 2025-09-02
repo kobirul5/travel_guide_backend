@@ -1,9 +1,11 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ICreateSponsorServiceParams, ISponsorService, UpdateSponsorServiceParams } from "./sponsorService.interface ";
+import { ICreateSponsorServiceParams, IGetAllOptions, ISponsorService, UpdateSponsorServiceParams } from "./sponsorService.interface ";
 import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
+import { paginationHelper } from "../../../helpars/paginationHelper";
+import { Prisma } from "@prisma/client";
 
 
 const createSponsorService = async ({
@@ -51,8 +53,45 @@ const createSponsorService = async ({
   return createdService;
 };
 
-const getAll = async () => {
-  return await prisma.sponsorService.findMany();
+const getAllSponsorServices = async (options: IGetAllOptions = {}) => {
+  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+
+  // Search filter
+  const searchFilter: Prisma.SponsorServiceWhereInput = options.search
+    ? {
+        OR: [
+          { sponsorName: { contains: options.search, mode: "insensitive" } },
+          { category: { contains: options.search, mode: "insensitive" } },
+          { address: { contains: options.search, mode: "insensitive" } },
+          { phone: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+  // Fetch data
+  const items = await prisma.sponsorService.findMany({
+    where: searchFilter,
+    skip,
+    take: limit,
+    orderBy: sortBy ? { [sortBy]: sortOrder } : { createdAt: "desc" },
+  });
+
+  if (!items || items.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Sponsor services not found!");
+  }
+
+  // Total count for pagination
+  const total = await prisma.sponsorService.count({ where: searchFilter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: items,
+  };
 };
 
 const getById = async (id: string) => {
@@ -116,7 +155,7 @@ const remove = async (id: string) => {
 
 export const sponsorServiceService = {
   createSponsorService,
-  getAll,
+  getAllSponsorServices,
   getById,
   updateSponsorService,
   remove,

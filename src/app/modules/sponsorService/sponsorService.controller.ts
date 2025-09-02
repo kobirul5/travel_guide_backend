@@ -21,7 +21,7 @@ const createSponsorService = catchAsync(async (req, res) => {
 });
 
 const getAllSponsorServices = catchAsync(async (req, res) => {
-  const result = await sponsorServiceService.getAll();
+  const result = await sponsorServiceService.getAllSponsorServices();
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

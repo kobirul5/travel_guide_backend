@@ -21,3 +21,11 @@ export interface UpdateSponsorServiceParams {
   parsedData: Partial<ISponsorService>;
   imagesFiles?: Express.Multer.File[];
 }
+
+export interface IGetAllOptions {
+  search?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+}
