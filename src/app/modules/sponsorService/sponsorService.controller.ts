@@ -21,7 +21,8 @@ const createSponsorService = catchAsync(async (req, res) => {
 });
 
 const getAllSponsorServices = catchAsync(async (req, res) => {
-  const result = await sponsorServiceService.getAllSponsorServices();
+  const options = req.query;
+  const result = await sponsorServiceService.getAllSponsorServices(options);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -31,7 +32,7 @@ const getAllSponsorServices = catchAsync(async (req, res) => {
 });
 
 const getSponsorServiceById = catchAsync(async (req, res) => {
-  const result = await sponsorServiceService.getById(req.params.id);
+  const result = await sponsorServiceService.getSponsorServiceById(req.params.id);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -56,12 +57,15 @@ const updateSponsorService = catchAsync(async (req, res) => {
 });
 
 const deleteSponsorService = catchAsync(async (req, res) => {
-  const result = await sponsorServiceService.remove(req.params.id);
+  const userId = req.user.id;
+  const id = req.params.id;
+  console.log(id, userId);
+  const result = await sponsorServiceService.removeSponsorService({id, userId});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: 'SponsorService deleted successfully!',
-    data: result,
+    data: null,
   });
 });
 

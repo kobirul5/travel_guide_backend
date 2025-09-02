@@ -5,7 +5,7 @@ import { ICreateSponsorServiceParams, IGetAllOptions, ISponsorService, UpdateSpo
 import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
-import { Prisma } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
 
 
 const createSponsorService = async ({
@@ -94,9 +94,19 @@ const getAllSponsorServices = async (options: IGetAllOptions = {}) => {
   };
 };
 
-const getById = async (id: string) => {
-  const item = await prisma.sponsorService.findUnique({ where: { id } });
-  if (!item) throw new Error('SponsorService not found!');
+const getSponsorServiceById = async (id: string) => {
+  if (!id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "SponsorService ID is required");
+  }
+
+  const item = await prisma.sponsorService.findUnique({
+    where: { id },
+  });
+
+  if (!item) {
+    throw new ApiError(httpStatus.NOT_FOUND, "SponsorService not found!");
+  }
+
   return item;
 };
 
@@ -149,14 +159,42 @@ const updateSponsorService = async ({
 };
 
 
-const remove = async (id: string) => {
-  return await prisma.sponsorService.delete({ where: { id } });
-};
+const removeSponsorService = async ({ id, userId }: { id: string; userId: string }) => {
+  // 1️ Check if admin
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
 
+  if (!user || user.role !== UserRole.ADMIN) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Admin access required!");
+  }
+
+  
+  const existingService = await prisma.sponsorService.findUnique({ where: { id } });
+  if (!existingService) {
+    throw new ApiError(httpStatus.NOT_FOUND, "SponsorService not found!");
+  }
+
+  
+  const imagesToDelete: string[] = existingService.images ?? [];
+
+  
+  
+  for (const url of imagesToDelete) {
+    await deleteImageFromDigitalOcean(url);
+  }
+
+  //  Delete the SponsorService record
+  await prisma.sponsorService.delete({
+    where: { id },
+  });
+
+  return null;
+};
 export const sponsorServiceService = {
   createSponsorService,
   getAllSponsorServices,
-  getById,
+  getSponsorServiceById,
   updateSponsorService,
-  remove,
+  removeSponsorService,
 };

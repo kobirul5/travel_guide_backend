@@ -32,6 +32,7 @@ router.patch(
 );
 router.delete(
     '/delete/:id', 
+    auth(UserRole.ADMIN),
     sponsorServiceController.deleteSponsorService
 );
 
