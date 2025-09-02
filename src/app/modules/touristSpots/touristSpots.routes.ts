@@ -29,10 +29,14 @@ router.get(
     touristSpotsController.getTouristSpotsById
 );
 
-router.put(
+router.patch(
     '/update/:id',
     auth(UserRole.ADMIN),
-    validateRequest,
+    // validateRequest,
+     fileUploader.upload.fields([
+    { name: "images", maxCount: 10 },
+    { name: "video", maxCount: 1 },
+  ]),
     touristSpotsController.updateTouristSpots
 );
 router.delete(

@@ -46,7 +46,13 @@ const getTouristSpotsById = catchAsync(async (req, res) => {
 });
 
 const updateTouristSpots = catchAsync(async (req, res) => {
-  const result = await touristSpotService.update(req.params.id, req.body);
+
+  const id = req.params.id;
+  const parsedData = JSON.parse(req.body.data);
+  const imagesFiles = (req.files as any)?.images || [];
+  const videoFile = (req.files as any)?.video?.[0];
+
+  const result = await touristSpotService.updateTouristSpot({id, parsedData, imagesFiles, videoFile});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

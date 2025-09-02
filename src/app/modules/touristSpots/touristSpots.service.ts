@@ -2,7 +2,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { fileUploader } from "../../../helpars/fileUploader";
 import prisma from "../../../shared/prisma";
-import { CreateTouristSpotParams, IGetAllOptions, ITouristSpot } from "./touristSpots.interface";
+import { CreateTouristSpotParams, IGetAllOptions, ITouristSpot, UpdateTouristSpotParams } from "./touristSpots.interface";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
 import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
@@ -125,14 +125,62 @@ const getTouristSpotById = async ({
   return spot;
 };
 
-
-const update = async (id: string, data: any) => {
-  return await prisma.touristSpot.update({
+// Update a tourist spot
+const updateTouristSpot = async ({
+  id,
+  parsedData,
+  imagesFiles,
+  videoFile,
+}: UpdateTouristSpotParams) => {
+ 
+  const existingSpot = await prisma.touristSpot.findUnique({
     where: { id },
-    data,
   });
-};
 
+  if (!existingSpot) {
+    throw new ApiError(404, "Tourist Spot not found.");
+  }
+
+  // Upload new images (if any) and merge with old images
+  let finalImages = existingSpot.images ?? [];
+  if (imagesFiles && imagesFiles.length > 0) {
+    const uploadedImages = await Promise.all(
+      imagesFiles.map((file) =>
+        fileUploader.uploadToDigitalOcean(file).then((res) => res.Location)
+      )
+    );
+    finalImages = [...finalImages, ...uploadedImages];
+  }
+
+  // Upload new video (if provided), else keep old
+  let finalVideo = existingSpot.videoLink;
+  if (videoFile) {
+    const uploadedVideo = (await fileUploader.uploadToDigitalOcean(videoFile))
+      .Location;
+      await deleteImageFromDigitalOcean(existingSpot.videoLink);
+    finalVideo = uploadedVideo;
+  }
+
+  // Prepare data to update
+  const dataToUpdate: Partial<ITouristSpot> = {
+    ...parsedData,
+    images: finalImages,
+    videoLink: finalVideo,
+    entryFee: parsedData.entryFee ?? existingSpot.entryFee,
+  };
+
+  // Update record
+  const updatedSpot = await prisma.touristSpot.update({
+    where: { id },
+    data: dataToUpdate,
+  });
+
+  if (!updatedSpot) {
+    throw new ApiError(500, "Failed to update Tourist Spot.");
+  }
+
+  return updatedSpot;
+};
  const deleteTouristSpot = async ({touristSpotId,userId}:{touristSpotId:string,userId:string}) => {
   // 1️ Validate admin user
   const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -172,6 +220,6 @@ export const touristSpotService = {
   createTouristSpot,
   getAllTouristSpots,
   getTouristSpotById,
-  update,
+  updateTouristSpot,
   deleteTouristSpot,
 };

@@ -25,3 +25,9 @@ export interface CreateTouristSpotParams {
   imagesFiles: Express.Multer.File[]; 
   videoFile?: Express.Multer.File;    
 }
+export interface UpdateTouristSpotParams {
+  id: string;
+  parsedData: Partial<ITouristSpot>;
+  imagesFiles?: Express.Multer.File[];
+  videoFile?: Express.Multer.File;
+}
