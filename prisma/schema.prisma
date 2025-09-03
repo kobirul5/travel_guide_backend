@@ -31,7 +31,7 @@ model User {
   roomsReceived Room[]   @relation("ReceiverRelation")
   chatsSent     Chat[]   @relation("SenderRelation")
   chatsReceived Chat[]   @relation("ReceiverRelation")
-  Review        Review[]
+  Review        Review[] @relation("SenderReviews")
 }
 
 // restaurant and menu models
@@ -166,18 +166,23 @@ model Chat {
 }
 
 model Review {
-  id String @id @default(auto()) @map("_id") @db.ObjectId
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
 
-  userId String @db.ObjectId
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senderId   String   @db.ObjectId
+  sender     User     @relation("SenderReviews", fields: [senderId], references: [id], onDelete: Cascade)
+  
+  receiverId String   @db.ObjectId  //restourant , hotel, sponsor tourist spot id  
+  // receiver   User   @relation("ReceiverReviews", fields: [receiverId], references: [id], onDelete: Cascade)
 
-  rating    Int      @default(0)
-  comment   String   @default("")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  rating     Int      @default(0)
+  comment    String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@map("reviews")
 }
+
+
 
 enum UserRole {
   ADMIN
