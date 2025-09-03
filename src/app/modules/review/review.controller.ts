@@ -1,0 +1,65 @@
+
+import catchAsync from '../../../shared/catchAsync';
+import sendResponse from '../../../shared/sendResponse';
+import { reviewService } from './review.service';
+import httpStatus from 'http-status';
+
+const createReview = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const review = req.body; 
+  const result = await reviewService.create({userId, review});
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: 'Review created successfully!',
+    data: result,
+  });
+});
+
+const getAllReviews = catchAsync(async (req, res) => {
+  const result = await reviewService.getAll();
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Reviews fetched successfully!',
+    data: result,
+  });
+});
+
+const getReviewById = catchAsync(async (req, res) => {
+  const result = await reviewService.getById(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Review fetched successfully!',
+    data: result,
+  });
+});
+
+const updateReview = catchAsync(async (req, res) => {
+  const result = await reviewService.update(req.params.id, req.body);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Review updated successfully!',
+    data: result,
+  });
+});
+
+const deleteReview = catchAsync(async (req, res) => {
+  const result = await reviewService.remove(req.params.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Review deleted successfully!',
+    data: result,
+  });
+});
+
+export const reviewController = {
+  createReview,
+  getAllReviews,
+  getReviewById,
+  updateReview,
+  deleteReview,
+};

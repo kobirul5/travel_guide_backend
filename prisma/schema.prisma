@@ -171,11 +171,13 @@ model Review {
   senderId   String   @db.ObjectId
   sender     User     @relation("SenderReviews", fields: [senderId], references: [id], onDelete: Cascade)
   
-  receiverId String   @db.ObjectId  //restourant , hotel, sponsor tourist spot id  
+  receiverId String   @db.ObjectId  // restaurant, hotel, sponsor, tourist spot id 
+  receiverType ReviewReceiverType 
   // receiver   User   @relation("ReceiverReviews", fields: [receiverId], references: [id], onDelete: Cascade)
 
   rating     Int      @default(0)
   comment    String   @default("")
+  isApproved Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -193,4 +195,11 @@ enum UserStatus {
   ACTIVE
   INACTIVE
   BLOCKED
+}
+
+enum ReviewReceiverType {
+  RESTAURANT
+  HOTEL
+  TOURIST_SPOT
+  SPONSOR_SERVICE
 }

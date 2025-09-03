@@ -6,6 +6,8 @@ import { hotelsRoutes } from "../modules/hotels/hotels.routes";
 import { touristSpotsRoutes } from "../modules/touristSpots/touristSpots.routes";
 import { fileUploadRoutes } from "../modules/fileUpload/fileUpload.routes";
 import { sponsorServiceRoutes } from "../modules/sponsorService/sponsorService.routes";
+import path from "path";
+import { reviewRoutes } from "../modules/review/review.routes";
 
 
 const router = express.Router();
@@ -38,7 +40,11 @@ const moduleRoutes = [
   {
     path: "/sponsor-service",
     route: sponsorServiceRoutes
-  }  
+  },
+  {
+    path: "/reviews",
+    route: reviewRoutes
+  }
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

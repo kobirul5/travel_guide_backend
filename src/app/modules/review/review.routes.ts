@@ -1,0 +1,36 @@
+import { Router } from 'express';
+import { reviewController } from './review.controller';
+import validateRequest from '../../middlewares/validateRequest';
+import { reviewValidation } from './review.validation';
+import auth from '../../middlewares/auth';
+
+const router = Router();
+
+router.post(
+    '/create',
+    auth(),
+    validateRequest(reviewValidation.createSchema),
+    reviewController.createReview
+);
+router.get(
+    '/all-reviews',
+    auth(),
+    reviewController.getAllReviews
+);
+router.get(
+    '/single/:id',
+    reviewController.getReviewById
+);
+router.patch(
+    '/update/:id',
+    auth(),
+    validateRequest,
+    reviewController.updateReview
+);
+router.delete(
+    '/delete/:id',
+    auth(),
+    reviewController.deleteReview
+);
+
+export const reviewRoutes = router;
