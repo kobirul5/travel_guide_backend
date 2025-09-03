@@ -69,12 +69,26 @@ const getById = async (id: string) => {
   return item;
 };
 
-const update = async (id: string, data: any) => {
-  return await prisma.review.update({
+const approveReview = async (id: string) => {
+
+  const review = await prisma.review.findUnique({ where: { id } });
+
+  if (!review) {
+    throw new Error("Review not found!");
+  }
+
+ 
+const result = await prisma.review.update({
     where: { id },
-    data,
+    data: {
+      isApproved: !review.isApproved,
+    },
   });
+
+  return result;
+
 };
+
 
 const remove = async (id: string) => {
   return await prisma.review.delete({ where: { id } });
@@ -84,6 +98,6 @@ export const reviewService = {
   create,
   getAll,
   getById,
-  update,
+  approveReview,
   remove,
 };

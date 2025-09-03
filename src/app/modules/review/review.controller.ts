@@ -36,8 +36,8 @@ const getReviewById = catchAsync(async (req, res) => {
   });
 });
 
-const updateReview = catchAsync(async (req, res) => {
-  const result = await reviewService.update(req.params.id, req.body);
+const approveReview = catchAsync(async (req, res) => {
+  const result = await reviewService.approveReview(req.params.id);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -60,6 +60,6 @@ export const reviewController = {
   createReview,
   getAllReviews,
   getReviewById,
-  updateReview,
+  approveReview,
   deleteReview,
 };

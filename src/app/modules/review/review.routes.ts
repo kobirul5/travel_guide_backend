@@ -3,6 +3,7 @@ import { reviewController } from './review.controller';
 import validateRequest from '../../middlewares/validateRequest';
 import { reviewValidation } from './review.validation';
 import auth from '../../middlewares/auth';
+import { UserRole } from '@prisma/client';
 
 const router = Router();
 
@@ -22,10 +23,9 @@ router.get(
     reviewController.getReviewById
 );
 router.patch(
-    '/update/:id',
-    auth(),
-    validateRequest,
-    reviewController.updateReview
+    '/approve-review/:id',
+    auth(UserRole.ADMIN),
+    reviewController.approveReview
 );
 router.delete(
     '/delete/:id',
