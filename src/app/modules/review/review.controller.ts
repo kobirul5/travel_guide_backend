@@ -17,7 +17,9 @@ const createReview = catchAsync(async (req, res) => {
 });
 
 const getAllReviews = catchAsync(async (req, res) => {
-  const result = await reviewService.getAll();
+  const options = req.query;
+  const userId = req.user?.id;
+  const result = await reviewService.getAllReviews(userId, options);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

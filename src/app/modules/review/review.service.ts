@@ -2,7 +2,17 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { Prisma, ReviewReceiverType } from "@prisma/client";
+import { paginationHelper } from "../../../helpars/paginationHelper";
 
+interface IGetAllOptions {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  search?: string;
+  receiverType?: ReviewReceiverType; // filter by receiver type
+  receiverId?: string; // specific receiver
+}
 
 const create = async ({ userId, review }: { userId: string, review: { receiverId: string, receiverType: ReviewReceiverType, rating: number, comment: string } }) => {
 
@@ -59,8 +69,106 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
   });
 };
 
-const getAll = async () => {
-  return await prisma.review.findMany();
+const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
+
+
+  const filter: Prisma.ReviewWhereInput = {
+    ...(options.receiverType && { receiverType: options.receiverType }),
+    ...(options.receiverId && { receiverId: options.receiverId }),
+  };
+
+
+  const reviews = await prisma.review.findMany({
+    where: filter,
+    skip,
+    take: limit,
+    orderBy: { [sortBy || "createdAt"]: sortOrder || "desc" },
+    include: {
+      sender: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          profileImage: true,
+        },
+      }, 
+    },
+  });
+
+
+  if (!reviews || reviews.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Reviews not found!");
+  }
+
+
+  const reviewsWithReceiver = await Promise.all(
+    reviews.map(async (r) => {
+      let receiver = null;
+      switch (r.receiverType) {
+        case "RESTAURANT":
+          receiver = await prisma.restaurants.findUnique({
+             where: { id: r.receiverId },
+             select: {
+              id: true,
+              name: true,
+              productImage: true
+             } 
+            });
+          break;
+        case "HOTEL":
+          receiver = await prisma.hotels.findUnique({
+             where: { id: r.receiverId },
+             select: {
+              id: true,
+              name: true,
+              hotelImage: true
+             }
+            });
+          break;
+        case "TOURIST_SPOT":
+          receiver = await prisma.touristSpot.findUnique({
+             where: { id: r.receiverId },
+             select: {
+              id: true,
+              name: true,
+              images: true
+             }
+            });
+          break;
+        case "SPONSOR_SERVICE":
+          receiver = await prisma.sponsorService.findUnique({
+             where: { id: r.receiverId },
+             select: {
+              id: true,
+              sponsorName: true,
+              images: true
+             } 
+            });
+          break;
+      }
+      return { ...r, receiver };
+    })
+  );
+
+  // total count
+  const total = await prisma.review.count({ where: filter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: reviewsWithReceiver,
+  };
 };
 
 const getById = async (id: string) => {
@@ -96,7 +204,7 @@ const remove = async (id: string) => {
 
 export const reviewService = {
   create,
-  getAll,
+  getAllReviews,
   getById,
   approveReview,
   remove,
