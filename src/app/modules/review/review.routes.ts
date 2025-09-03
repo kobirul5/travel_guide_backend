@@ -20,6 +20,7 @@ router.get(
 );
 router.get(
     '/single/:id',
+    auth(),
     reviewController.getReviewById
 );
 router.patch(

@@ -29,7 +29,9 @@ const getAllReviews = catchAsync(async (req, res) => {
 });
 
 const getReviewById = catchAsync(async (req, res) => {
-  const result = await reviewService.getById(req.params.id);
+  const userId = req.user?.id;
+  const reviewId = req.params.id;
+  const result = await reviewService.getSingleReview(userId, reviewId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
