@@ -37,7 +37,7 @@ router.get(
 );
 
 router.delete(
-  "/delete-user/:id",
+  "/delete/:id",
   auth(UserRole.ADMIN),
   userController.deleteUserController
 )

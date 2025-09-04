@@ -9,7 +9,7 @@ import { IUser } from "./user.interface";
 import { Secret } from "jsonwebtoken";
 import { IGetAllOptions } from "../touristSpots/touristSpots.interface";
 import { paginationHelper } from "../../../helpars/paginationHelper";
-import { Prisma } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
 
 
 const createUserIntoDb = async (userData: IUser) => {
@@ -163,13 +163,25 @@ const getAllUsers = async ({ userId, options} : { userId: string; options: IGetA
   };
 };
 
-const deleteUser = async (userId: string) => {
+const deleteUser = async ({userId, deleteId}: { userId: string; deleteId: string }) => {
   // Check if the user exists
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+  const user = await prisma.user.findUnique({ where: { id: userId, role: UserRole.ADMIN } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "Unthorized!");
+
+  if (userId === deleteId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "You cannot delete yourself!");
+  }
+ 
+  const deleteUser = await prisma.user.findUnique({ where: { id: deleteId } });
+  if (!deleteUser) throw new ApiError(httpStatus.NOT_FOUND, `User not found! `);
+
+   if (deleteUser.role === UserRole.ADMIN) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Admin cannot be deleted!");
+  }
+
 
   // Delete the user from the database
-  await prisma.user.delete({ where: { id: userId } });    
+  await prisma.user.delete({ where: { id: deleteId } });    
 
   return null;
 };

@@ -87,7 +87,8 @@ const getAllUsers = catchAsync(async (req: Request, res: Response) => {
 const deleteUserController = catchAsync(async (req: Request, res: Response) => {
 
   const userId = req.user.id;
-  const result = await userService.deleteUser(userId);
+  const deleteId = req.params.id;
+  const result = await userService.deleteUser({userId, deleteId});
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -104,5 +105,5 @@ export const userController = {
   updateProfileController,
   getAllUsers,
   deleteUserController,
-  
+
 };
