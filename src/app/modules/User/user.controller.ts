@@ -67,7 +67,22 @@ const updateProfileController = catchAsync(async (req: Request, res: Response) =
 });
 
 
+// all user controller
+const getAllUsers = catchAsync(async (req: Request, res: Response) => {
+  
+  const  userId = req.user.id;
+  const options = req.query;
 
+  const result = await userService.getAllUsers({userId, options});
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Users retrieved successfully",
+    data: result,
+  });
+
+
+})
 
 
 
@@ -75,5 +90,6 @@ export const userController = {
   createUser,
   getMyProfile,
   updateProfileController,
+  getAllUsers
   
 };

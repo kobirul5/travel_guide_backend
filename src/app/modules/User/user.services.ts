@@ -7,6 +7,9 @@ import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../helpars/jwtHelpers";
 import { IUser } from "./user.interface";
 import { Secret } from "jsonwebtoken";
+import { IGetAllOptions } from "../touristSpots/touristSpots.interface";
+import { paginationHelper } from "../../../helpars/paginationHelper";
+import { Prisma } from "@prisma/client";
 
 
 const createUserIntoDb = async (userData: IUser) => {
@@ -111,8 +114,58 @@ const updateUserProfile = async (userId: string, updateData: Partial<IUser>, fil
 };
 
 
+
+
+const getAllUsers = async ({ userId, options} : { userId: string; options: IGetAllOptions }) => {
+  // Check if the requesting user exists
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  // Pagination and sorting
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
+
+  // Search filter
+  const searchFilter: Prisma.UserWhereInput = options.search
+    ? {
+        OR: [
+          { fullName: { contains: options.search, mode: "insensitive" } },
+          { email: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+  // Fetch users
+  const users = await prisma.user.findMany({
+    where: searchFilter,
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy || "createdAt"]: sortOrder || "desc",
+    },
+  });
+
+  if (!users || users.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Users not found!");
+  }
+
+  // Count for pagination
+  const total = await prisma.user.count({ where: searchFilter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: users,
+  };
+};
+
 export const userService = {
   createUserIntoDb,
   getMyProfile,
   updateUserProfile,
+  getAllUsers
 };

@@ -29,5 +29,11 @@ router.patch(
 );
 
 
+router.get(
+  "/all-users",
+  auth(),
+  userController.getAllUsers
+);
+
 
 export const userRoutes = router;
