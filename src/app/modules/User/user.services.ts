@@ -163,9 +163,22 @@ const getAllUsers = async ({ userId, options} : { userId: string; options: IGetA
   };
 };
 
+const deleteUser = async (userId: string) => {
+  // Check if the user exists
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  // Delete the user from the database
+  await prisma.user.delete({ where: { id: userId } });    
+
+  return null;
+};
+
+
 export const userService = {
   createUserIntoDb,
   getMyProfile,
   updateUserProfile,
-  getAllUsers
+  getAllUsers,
+  deleteUser
 };

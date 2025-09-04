@@ -80,8 +80,20 @@ const getAllUsers = catchAsync(async (req: Request, res: Response) => {
     message: "Users retrieved successfully",
     data: result,
   });
+})
 
 
+// delete user
+const deleteUserController = catchAsync(async (req: Request, res: Response) => {
+
+  const userId = req.user.id;
+  const result = await userService.deleteUser(userId);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User deleted successfully",
+    data: result,
+  });
 })
 
 
@@ -90,6 +102,7 @@ export const userController = {
   createUser,
   getMyProfile,
   updateProfileController,
-  getAllUsers
+  getAllUsers,
+  deleteUserController,
   
 };

@@ -4,6 +4,7 @@ import { UserValidation } from "./user.validation";
 import { userController } from "./user.controller";
 import auth from "../../middlewares/auth";
 import { fileUploader } from "../../../helpars/fileUploader";
+import { UserRole } from "@prisma/client";
 
 const router = express.Router();
 
@@ -34,6 +35,12 @@ router.get(
   auth(),
   userController.getAllUsers
 );
+
+router.delete(
+  "/delete-user/:id",
+  auth(UserRole.ADMIN),
+  userController.deleteUserController
+)
 
 
 export const userRoutes = router;
