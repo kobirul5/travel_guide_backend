@@ -134,9 +134,20 @@ model Room {
   @@map("rooms")
 }
 
-model SponsorService {
+model Sponsor {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   sponsorName String   @default("")
+  category    String   @default("")
+  address     String   @default("")
+  phone       String   @default("")
+  facilities  String[] // array of facility descriptions
+  images      String[] // array of image URLs
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+model Service {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  serviceName String   @default("")
   category    String   @default("")
   address     String   @default("")
   phone       String   @default("")
@@ -201,5 +212,6 @@ enum ReviewReceiverType {
   RESTAURANT
   HOTEL
   TOURIST_SPOT
-  SPONSOR_SERVICE
+  SERVICE
+  SPONSOR
 }

@@ -1,4 +1,4 @@
-export interface ISponsorService {
+export interface ISponsor {
   id?: string;                  
   sponsorName: string;          
   category: string;            
@@ -10,15 +10,15 @@ export interface ISponsorService {
   updatedAt?: Date;             
 }
 
-export interface ICreateSponsorServiceParams {
-  data: ISponsorService;
+export interface ICreateSponsorParams {
+  data: ISponsor;
   userId: string;
   imagesFiles?: Express.Multer.File[];
 }
 
-export interface UpdateSponsorServiceParams {
+export interface UpdateSponsorParams {
   id: string;
-  parsedData: Partial<ISponsorService>;
+  parsedData: Partial<ISponsor>;
   imagesFiles?: Express.Multer.File[];
 }
 

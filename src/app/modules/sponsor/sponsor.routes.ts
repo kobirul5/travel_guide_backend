@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { sponsorServiceController } from './sponsorService.controller';
+import { sponsorController } from './sponsor.controller';
 import validateRequest from '../../middlewares/validateRequest';
 import auth from '../../middlewares/auth';
 import { UserRole } from '@prisma/client';
-import { sponsorServiceValidation } from './sponsorService.validation';
+import { sponsorValidation } from './sponsor.validation';
 import { fileUploader } from '../../../helpars/fileUploader';
 
 const router = Router();
@@ -12,28 +12,28 @@ router.post(
     '/create', 
     auth(UserRole.ADMIN),
     fileUploader.uploadMultipleImage,
-    validateRequest(sponsorServiceValidation.createSchema),
-    sponsorServiceController.createSponsorService
+    validateRequest(sponsorValidation.createSchema),
+    sponsorController.createSponsor
 );
 router.get(
-    '/all-services', 
-    sponsorServiceController.getAllSponsorServices
+    '/all-s', 
+    sponsorController.getAllSponsors
 );
 router.get(
     '/details/:id', 
-    sponsorServiceController.getSponsorServiceById
+    sponsorController.getSponsorById
 );
 router.patch(
     '/update/:id', 
     auth(UserRole.ADMIN),
     fileUploader.uploadMultipleImage,
-    validateRequest(sponsorServiceValidation.updateSchema), 
-    sponsorServiceController.updateSponsorService
+    validateRequest(sponsorValidation.updateSchema), 
+    sponsorController.updateSponsor
 );
 router.delete(
     '/delete/:id', 
     auth(UserRole.ADMIN),
-    sponsorServiceController.deleteSponsorService
+    sponsorController.deleteSponsor
 );
 
-export const sponsorServiceRoutes = router;
+export const sponsorRoutes = router;

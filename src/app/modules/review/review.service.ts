@@ -44,8 +44,8 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
     case "TOURIST_SPOT":
       receiverExists = await prisma.touristSpot.findUnique({ where: { id: review.receiverId } });
       break;
-    case "SPONSOR_SERVICE":
-      receiverExists = await prisma.sponsorService.findUnique({ where: { id: review.receiverId } });
+    case "SERVICE":
+      receiverExists = await prisma.service.findUnique({ where: { id: review.receiverId } });
       break;
     default:
       throw new ApiError(httpStatus.FORBIDDEN, "Invalid receiverType!");
@@ -142,12 +142,12 @@ const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
             }
           });
           break;
-        case "SPONSOR_SERVICE":
-          receiver = await prisma.sponsorService.findUnique({
+        case "SERVICE":
+          receiver = await prisma.service.findUnique({
             where: { id: r.receiverId },
             select: {
               id: true,
-              sponsorName: true,
+              serviceName: true,
               images: true
             }
           });
@@ -207,8 +207,8 @@ const getSingleReview = async (userId: string, reviewId: string) => {
     case "TOURIST_SPOT":
       receiver = await prisma.touristSpot.findUnique({ where: { id: review.receiverId } });
       break;
-    case "SPONSOR_SERVICE":
-      receiver = await prisma.sponsorService.findUnique({ where: { id: review.receiverId } });
+    case "SERVICE":
+      receiver = await prisma.service.findUnique({ where: { id: review.receiverId } });
       break;
     default:
       throw new ApiError(httpStatus.BAD_REQUEST, "Invalid receiver type!");

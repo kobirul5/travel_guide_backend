@@ -17,7 +17,7 @@ const updateSchema = z.object({
   facilities: z.array(z.string()).optional(),
 });
 
-export const sponsorServiceValidation = {
+export const sponsorValidation = {
   createSchema,
   updateSchema,
 };

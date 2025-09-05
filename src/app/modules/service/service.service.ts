@@ -1,18 +1,18 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ICreateSponsorServiceParams, IGetAllOptions, ISponsorService, UpdateSponsorServiceParams } from "./sponsorService.interface ";
+import { ICreateserviceParams, IGetAllOptions, Iservice, UpdateserviceParams } from "./service.interface ";
 import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
 
 
-const createSponsorService = async ({
+const createservice = async ({
   data,
   userId,
   imagesFiles,
-}: ICreateSponsorServiceParams) => {
+}: ICreateserviceParams) => {
   
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
@@ -36,13 +36,13 @@ const createSponsorService = async ({
   }
 
   // Combine parsed data with uploaded images
-  const dataToSave: ISponsorService = {
+  const dataToSave: Iservice = {
     ...data,
     images: uploadedImages as string[],
   };
 
   // Save to database
-  const createdService = await prisma.sponsorService.create({
+  const createdService = await prisma.service.create({
     data: dataToSave,
   });
 
@@ -53,14 +53,14 @@ const createSponsorService = async ({
   return createdService;
 };
 
-const getAllSponsorServices = async (options: IGetAllOptions = {}) => {
+const getAllservices = async (options: IGetAllOptions = {}) => {
   const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
 
   // Search filter
-  const searchFilter: Prisma.SponsorServiceWhereInput = options.search
+  const searchFilter: Prisma.ServiceWhereInput = options.search
     ? {
         OR: [
-          { sponsorName: { contains: options.search, mode: "insensitive" } },
+          { serviceName: { contains: options.search, mode: "insensitive" } },
           { category: { contains: options.search, mode: "insensitive" } },
           { address: { contains: options.search, mode: "insensitive" } },
           { phone: { contains: options.search, mode: "insensitive" } },
@@ -69,7 +69,7 @@ const getAllSponsorServices = async (options: IGetAllOptions = {}) => {
     : {};
 
   // Fetch data
-  const items = await prisma.sponsorService.findMany({
+  const items = await prisma.service.findMany({
     where: searchFilter,
     skip,
     take: limit,
@@ -81,7 +81,7 @@ const getAllSponsorServices = async (options: IGetAllOptions = {}) => {
   }
 
   // Total count for pagination
-  const total = await prisma.sponsorService.count({ where: searchFilter });
+  const total = await prisma.service.count({ where: searchFilter });
 
   return {
     meta: {
@@ -94,17 +94,17 @@ const getAllSponsorServices = async (options: IGetAllOptions = {}) => {
   };
 };
 
-const getSponsorServiceById = async (id: string) => {
+const getserviceById = async (id: string) => {
   if (!id) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "SponsorService ID is required");
+    throw new ApiError(httpStatus.BAD_REQUEST, "service ID is required");
   }
 
-  const item = await prisma.sponsorService.findUnique({
+  const item = await prisma.service.findUnique({
     where: { id },
   });
 
   if (!item) {
-    throw new ApiError(httpStatus.NOT_FOUND, "SponsorService not found!");
+    throw new ApiError(httpStatus.NOT_FOUND, "service not found!");
   }
 
   return item;
@@ -112,13 +112,13 @@ const getSponsorServiceById = async (id: string) => {
 
 
 
-const updateSponsorService = async ({
+const updateservice = async ({
   id,
   parsedData,
   imagesFiles,
-}: UpdateSponsorServiceParams) => {
+}: UpdateserviceParams) => {
   // Find existing record
-  const existingService = await prisma.sponsorService.findUnique({
+  const existingService = await prisma.service.findUnique({
     where: { id },
   });
 
@@ -140,13 +140,13 @@ const updateSponsorService = async ({
   }
 
   // Prepare data to update
-  const dataToUpdate: Partial<ISponsorService> = {
+  const dataToUpdate: Partial<Iservice> = {
     ...parsedData,
     images: finalImages,
   };
 
   // Update record
-  const updatedService = await prisma.sponsorService.update({
+  const updatedService = await prisma.service.update({
     where: { id },
     data: dataToUpdate,
   });
@@ -159,7 +159,7 @@ const updateSponsorService = async ({
 };
 
 
-const removeSponsorService = async ({ id, userId }: { id: string; userId: string }) => {
+const removeservice = async ({ id, userId }: { id: string; userId: string }) => {
   // 1️ Check if admin
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -170,9 +170,9 @@ const removeSponsorService = async ({ id, userId }: { id: string; userId: string
   }
 
   
-  const existingService = await prisma.sponsorService.findUnique({ where: { id } });
+  const existingService = await prisma.service.findUnique({ where: { id } });
   if (!existingService) {
-    throw new ApiError(httpStatus.NOT_FOUND, "SponsorService not found!");
+    throw new ApiError(httpStatus.NOT_FOUND, "service not found!");
   }
 
   
@@ -184,17 +184,17 @@ const removeSponsorService = async ({ id, userId }: { id: string; userId: string
     await deleteImageFromDigitalOcean(url);
   }
 
-  //  Delete the SponsorService record
-  await prisma.sponsorService.delete({
+  //  Delete the service record
+  await prisma.service.delete({
     where: { id },
   });
 
   return null;
 };
-export const sponsorServiceService = {
-  createSponsorService,
-  getAllSponsorServices,
-  getSponsorServiceById,
-  updateSponsorService,
-  removeSponsorService,
+export const serviceListService = {
+  createservice,
+  getAllservices,
+  getserviceById,
+  updateservice,
+  removeservice,
 };

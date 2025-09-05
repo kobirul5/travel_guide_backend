@@ -5,9 +5,10 @@ import { restaurantsRoutes } from "../modules/restaurants/restaurants.routes";
 import { hotelsRoutes } from "../modules/hotels/hotels.routes";
 import { touristSpotsRoutes } from "../modules/touristSpots/touristSpots.routes";
 import { fileUploadRoutes } from "../modules/fileUpload/fileUpload.routes";
-import { sponsorServiceRoutes } from "../modules/sponsorService/sponsorService.routes";
+import { ServiceRoutes } from "../modules/service/service.routes";
 import path from "path";
 import { reviewRoutes } from "../modules/review/review.routes";
+import { sponsorRoutes } from "../modules/sponsor/sponsor.routes";
 
 
 const router = express.Router();
@@ -38,12 +39,16 @@ const moduleRoutes = [
     route: fileUploadRoutes
   }, 
   {
-    path: "/sponsor-service",
-    route: sponsorServiceRoutes
+    path: "/services",
+    route: ServiceRoutes
   },
   {
     path: "/reviews",
     route: reviewRoutes
+  },
+  {
+    path: "/sponsors",
+    route: sponsorRoutes
   }
 ];
 
