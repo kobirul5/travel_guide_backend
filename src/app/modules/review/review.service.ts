@@ -255,7 +255,7 @@ const remove = async (id: string) => {
 };
 
 
-const getRestaurantsReviews = async (options: IGetAllOptions = {}, reviewerType: string) => {
+const getReviewsForReceiverType = async (options: IGetAllOptions = {}, reviewerType: string) => {
   const { skip, limit, sortBy, sortOrder, page } =
     paginationHelper.calculatePagination(options);
 
@@ -287,22 +287,36 @@ const getRestaurantsReviews = async (options: IGetAllOptions = {}, reviewerType:
     receiverType: receiverType,
   };
 
-  const reviews = await prisma.review.findMany({
-    where: filter,
-    skip,
-    take: limit,
-    orderBy: { [sortBy || "createdAt"]: sortOrder || "desc" },
-    include: {
-      sender: {
-        select: {
-          id: true,
-          fullName: true,
-          email: true,
-          profileImage: true,
-        },
-      }, // sender details
+const allowedSortFields = [
+  "id",
+  "senderId",
+  "receiverId",
+  "receiverType",
+  "rating",
+  "comment",
+  "isApproved",
+  "createdAt",
+  "updatedAt",
+];
+
+const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
+
+const reviews = await prisma.review.findMany({
+  where: filter,
+  skip,
+  take: limit,
+  orderBy: { [sortField]: sortOrder || "desc" },
+  include: {
+    sender: {
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        profileImage: true,
+      },
     },
-  });
+  },
+});
 
   const total = await prisma.review.count({ where: filter });
 
@@ -324,5 +338,5 @@ export const reviewService = {
   getSingleReview,
   approveReview,
   remove,
-  getRestaurantsReviews
+  getReviewsForReceiverType
 };
