@@ -7,7 +7,9 @@ import { UserRole } from '@prisma/client';
 
 const router = Router();
 
-router.get('/', hotelsController.getAllHotelss);
+router.get('/',
+    auth(), 
+    hotelsController.getAllHotelss);
 
 router.post(
     '/create',

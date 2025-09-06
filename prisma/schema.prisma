@@ -36,17 +36,18 @@ model User {
 
 // restaurant and menu models
 model Restaurants {
-  id           String           @id @default(auto()) @map("_id") @db.ObjectId
-  name         String           @default("")
-  address      String           @default("")
-  whatsapp     String           @default("")
-  instagram    String           @default("")
-  description  String           @default("")
-  productImage String           @default("")
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id             String           @id @default(auto()) @map("_id") @db.ObjectId
+  name           String           @default("")
+  address        String           @default("")
+  whatsapp       String           @default("")
+  instagram      String           @default("")
+  averageRating Float            @default(0)
+  description    String           @default("")
+  productImage   String           @default("")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
   //relations
-  menus        RestaurantMenu[]
+  menus          RestaurantMenu[]
 }
 
 model RestaurantMenu {
@@ -66,18 +67,19 @@ model RestaurantMenu {
 
 // hotel and room models
 model Hotels {
-  id          String      @id @default(auto()) @map("_id") @db.ObjectId
-  name        String      @default("")
-  address     String      @default("")
-  whatsapp    String      @default("")
-  phone       String      @default("")
-  instagram   String      @default("")
-  description String      @default("")
-  hotelImage  String      @default("")
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id             String      @id @default(auto()) @map("_id") @db.ObjectId
+  name           String      @default("")
+  address        String      @default("")
+  whatsapp       String      @default("")
+  phone          String      @default("")
+  instagram      String      @default("")
+  averageRating Float       @default(0)
+  description    String      @default("")
+  hotelImage     String      @default("")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   //relations
-  rooms       HotelRoom[]
+  rooms          HotelRoom[]
 }
 
 model HotelRoom {
@@ -104,18 +106,19 @@ model HotelRoom {
 // hotel and room models end
 
 model TouristSpot {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  name        String   @default("")
-  adress      String   @default("")
-  description String   @default("")
-  facilities  String[] @default([])
-  culture     String[] @default([])
-  youtubeLink String[] @default([])
-  videoLink   String   @default("")
-  images      String[] @default([])
-  entryFee    Float?   @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String   @default("")
+  adress         String   @default("")
+  description    String   @default("")
+  facilities     String[] @default([])
+  culture        String[] @default([])
+  youtubeLink    String[] @default([])
+  averageRating Float    @default(0)
+  videoLink      String   @default("")
+  images         String[] @default([])
+  entryFee       Float?   @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@map("TouristSpots")
 }
@@ -135,28 +138,30 @@ model Room {
 }
 
 model Sponsor {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  sponsorName String   @default("")
-  category    String   @default("")
-  address     String   @default("")
-  phone       String   @default("")
-  facilities  String[] // array of facility descriptions
-  images      String[] // array of image URLs
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-model Service {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  serviceName String   @default("")
-  category    String   @default("")
-  address     String   @default("")
-  phone       String   @default("")
-  facilities  String[] // array of facility descriptions
-  images      String[] // array of image URLs
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  sponsorName    String   @default("")
+  category       String   @default("")
+  address        String   @default("")
+  phone          String   @default("")
+  averageRating Float    @default(0)
+  facilities     String[] // array of facility descriptions
+  images         String[] // array of image URLs
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
+model Service {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  serviceName    String   @default("")
+  category       String   @default("")
+  address        String   @default("")
+  averageRating Float    @default(0)
+  phone          String   @default("")
+  facilities     String[] // array of facility descriptions
+  images         String[] // array of image URLs
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
 
 model Chat {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
@@ -177,13 +182,13 @@ model Chat {
 }
 
 model Review {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id String @id @default(auto()) @map("_id") @db.ObjectId
 
-  senderId   String   @db.ObjectId
-  sender     User     @relation("SenderReviews", fields: [senderId], references: [id], onDelete: Cascade)
-  
-  receiverId String   @db.ObjectId  // restaurant, hotel, sponsor, tourist spot id 
-  receiverType ReviewReceiverType 
+  senderId String @db.ObjectId
+  sender   User   @relation("SenderReviews", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiverId   String             @db.ObjectId // restaurant, hotel, sponsor, tourist spot id 
+  receiverType ReviewReceiverType
   // receiver   User   @relation("ReceiverReviews", fields: [receiverId], references: [id], onDelete: Cascade)
 
   rating     Int      @default(0)
@@ -194,8 +199,6 @@ model Review {
 
   @@map("reviews")
 }
-
-
 
 enum UserRole {
   ADMIN

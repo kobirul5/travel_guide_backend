@@ -55,9 +55,7 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
     throw new ApiError(httpStatus.NOT_FOUND, `${review.receiverType} with this ID not found!`);
   }
 
-
-
-  return await prisma.review.create({
+  const result = await prisma.review.create({
     data: {
       senderId: userId,
       receiverId: review.receiverId,
@@ -67,6 +65,52 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
       isApproved: false,
     }
   });
+
+
+  const agg = await prisma.review.aggregate({
+    where: {
+      receiverId: review.receiverId,
+      receiverType: review.receiverType,
+      // isApproved: true, // approved review 
+    },
+    _avg: {
+      rating: true,
+    },
+  });
+
+  const newAverage = agg._avg.rating || 0;
+
+  // 3. Update averageRating in correct table
+  switch (review.receiverType) {
+    case "RESTAURANT":
+      await prisma.restaurants.update({
+        where: { id: review.receiverId },
+        data: { averageRating: newAverage },
+      });
+      break;
+    case "HOTEL":
+      await prisma.hotels.update({
+        where: { id: review.receiverId },
+        data: { averageRating: newAverage },
+      });
+      break;
+    case "TOURIST_SPOT":
+      await prisma.touristSpot.update({
+        where: { id: review.receiverId },
+        data: { averageRating: newAverage },
+      });
+      break;
+    case "SERVICE":
+      await prisma.service.update({
+        where: { id: review.receiverId },
+        data: { averageRating: newAverage },
+      });
+      break;
+  }
+
+
+
+  return result
 };
 
 const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
@@ -259,26 +303,26 @@ const getReviewsForReceiverType = async (options: IGetAllOptions = {}, reviewerT
   const { skip, limit, sortBy, sortOrder, page } =
     paginationHelper.calculatePagination(options);
 
-    let receiverType = null;
-    switch (reviewerType) {
-      case "restaurant":
-        receiverType = ReviewReceiverType.RESTAURANT;
-        break;
-      case "hotel":
-        receiverType = ReviewReceiverType.HOTEL;
-        break;
-      case "tourist-spot":
-        receiverType = ReviewReceiverType.TOURIST_SPOT;
-        break;
-      case "service":
-        receiverType = ReviewReceiverType.SERVICE;
-        break;
-      case "sponsor":
-        receiverType = ReviewReceiverType.SPONSOR;
-        break;
-      default:
-        throw new ApiError(httpStatus.BAD_REQUEST, "Invalid receiver type! type must be one of: 'restaurant', 'hotel', 'tourist-spot', 'service'");
-    }
+  let receiverType = null;
+  switch (reviewerType) {
+    case "restaurant":
+      receiverType = ReviewReceiverType.RESTAURANT;
+      break;
+    case "hotel":
+      receiverType = ReviewReceiverType.HOTEL;
+      break;
+    case "tourist-spot":
+      receiverType = ReviewReceiverType.TOURIST_SPOT;
+      break;
+    case "service":
+      receiverType = ReviewReceiverType.SERVICE;
+      break;
+    case "sponsor":
+      receiverType = ReviewReceiverType.SPONSOR;
+      break;
+    default:
+      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid receiver type! type must be one of: 'restaurant', 'hotel', 'tourist-spot', 'service'");
+  }
 
 
 
@@ -287,36 +331,36 @@ const getReviewsForReceiverType = async (options: IGetAllOptions = {}, reviewerT
     receiverType: receiverType,
   };
 
-const allowedSortFields = [
-  "id",
-  "senderId",
-  "receiverId",
-  "receiverType",
-  "rating",
-  "comment",
-  "isApproved",
-  "createdAt",
-  "updatedAt",
-];
+  const allowedSortFields = [
+    "id",
+    "senderId",
+    "receiverId",
+    "receiverType",
+    "rating",
+    "comment",
+    "isApproved",
+    "createdAt",
+    "updatedAt",
+  ];
 
-const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
+  const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
 
-const reviews = await prisma.review.findMany({
-  where: filter,
-  skip,
-  take: limit,
-  orderBy: { [sortField]: sortOrder || "desc" },
-  include: {
-    sender: {
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-        profileImage: true,
+  const reviews = await prisma.review.findMany({
+    where: filter,
+    skip,
+    take: limit,
+    orderBy: { [sortField]: sortOrder || "desc" },
+    include: {
+      sender: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          profileImage: true,
+        },
       },
     },
-  },
-});
+  });
 
   const total = await prisma.review.count({ where: filter });
 
