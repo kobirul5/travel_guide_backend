@@ -120,6 +120,10 @@ model TouristSpot {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  sponsorLink   String? @default("")
+  sponsorTitle String? @default("")
+  sponsorDescription String? @default("")
+
   @@map("TouristSpots")
 }
 

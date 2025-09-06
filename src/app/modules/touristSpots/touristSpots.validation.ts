@@ -7,7 +7,10 @@ const createSchema = z.object({
   facilities: z.array(z.string().min(1)).optional(),
   culture: z.array(z.string().min(1)).optional(),
   youtubeLink: z.array(z.string().url("Invalid YouTube link URL")).optional(),                                            
-  entryFee: z.number({ required_error: "Entry fee is required!" }).optional()          
+  entryFee: z.number({ required_error: "Entry fee is required!" }).optional(),
+  sponsorLink: z.string().url("Invalid sponsor link URL").optional(),
+  sponsorTitle: z.string().optional(),
+  sponsorDescription: z.string().optional(),
 });
 
 const updateSchema = z.object({
@@ -17,7 +20,10 @@ const updateSchema = z.object({
   facilities: z.array(z.string().min(1)).optional(),
   culture: z.array(z.string().min(1)).optional(),
   youtubeLink: z.array(z.string().url("Invalid YouTube link URL")).optional(),
-  entryFee: z.number().optional()
+  entryFee: z.number().optional(),
+  sponsorLink: z.string().url("Invalid sponsor link URL").optional(),
+  sponsorTitle: z.string().optional(),
+  sponsorDescription: z.string().optional(),
 });
 
 export const touristSpotsValidation = {
