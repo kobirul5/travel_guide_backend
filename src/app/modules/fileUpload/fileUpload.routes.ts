@@ -6,18 +6,39 @@ import { fileUploader } from '../../../helpars/fileUploader';
 
 const router = Router();
 
-router.delete(
-    '/delete-tourist-image',
-    auth(UserRole.ADMIN),
-    fileUploadController.deleteTouristImage
-);
 
 router.post(
     '/files',
     auth(),
     fileUploader.uploadMultipleImage,
-    fileUploadController.uploadSingleImage
+    fileUploadController.uploadMultipleImage
 )
+
+router.post(
+  "/upload-single",
+  auth(),
+  fileUploader.uploadSingle, 
+  fileUploadController.uploadSingleImageController
+);
+
+router.delete(
+    '/delete',
+    auth(UserRole.ADMIN),
+    fileUploadController.deleteTouristImage
+);
+
+router.delete(
+    '/multiple-delete',
+    auth(UserRole.ADMIN),
+    fileUploadController.deleteMultipleImage
+);
+
+
+router.delete(
+    '/single-delete',
+    auth(UserRole.ADMIN),
+    fileUploadController.deleteSingleImage
+);
 
 
 export const fileUploadRoutes = router;

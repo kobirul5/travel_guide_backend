@@ -15,9 +15,9 @@ const deleteTouristImage = catchAsync(async (req, res) => {
   });
 });
 
-const uploadSingleImage = catchAsync(async (req, res) => {
+const uploadMultipleImage = catchAsync(async (req, res) => {
 
-  const result = await fileUploadService.uploadChatImages(req);
+  const result = await fileUploadService.uploadImages(req);
   sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
@@ -27,7 +27,52 @@ const uploadSingleImage = catchAsync(async (req, res) => {
 });
 
 
+const deleteMultipleImage = catchAsync(async (req, res) => {
+
+  const files = req.body.files
+  console.log(files);
+  const result = await fileUploadService.deleteFiles(files);
+  sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "files deleted successfully",
+      data: result
+    });
+});
+const deleteSingleImage = catchAsync(async (req, res) => {
+
+  const file = req.body.file
+
+  const result = await fileUploadService.deleteFile(file);
+  sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "files deleted successfully",
+      data: null
+    });
+});
+
+
+const uploadSingleImageController = catchAsync(async (req, res) => {
+  const file = req.file as Express.Multer.File;
+    const fileUrl = await fileUploadService.uploadSingleImageService(file);
+
+
+  sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Image uploaded successfully",
+      data: fileUrl
+    });
+});
+
+
+
+
 export const fileUploadController = {
   deleteTouristImage,
-  uploadSingleImage
+  uploadMultipleImage,
+  deleteMultipleImage,
+  deleteSingleImage,
+  uploadSingleImageController
 };
