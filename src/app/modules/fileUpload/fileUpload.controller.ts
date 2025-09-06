@@ -15,8 +15,19 @@ const deleteTouristImage = catchAsync(async (req, res) => {
   });
 });
 
+const uploadSingleImage = catchAsync(async (req, res) => {
+
+  const result = await fileUploadService.uploadChatImages(req);
+  sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Images uploaded successfully",
+      data: result
+    });
+});
 
 
 export const fileUploadController = {
   deleteTouristImage,
+  uploadSingleImage
 };
