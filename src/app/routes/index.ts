@@ -9,6 +9,7 @@ import { ServiceRoutes } from "../modules/service/service.routes";
 import { reviewRoutes } from "../modules/review/review.routes";
 import { sponsorRoutes } from "../modules/sponsor/sponsor.routes";
 import { fashionRoutes } from "../modules/fashion/fashion.routes";
+import { beacheRoutes } from "../modules/beache/beache.routes";
 
 
 const router = express.Router();
@@ -53,6 +54,10 @@ const moduleRoutes = [
   {
     path: "/fashions",
     route: fashionRoutes
+  },
+  {
+    path: "/beaches",
+    route: beacheRoutes
   }
 ];
 

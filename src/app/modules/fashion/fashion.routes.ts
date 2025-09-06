@@ -16,7 +16,7 @@ router.post(
     fashionController.createFashion
 );
 router.get(
-    '/all-s', 
+    '/all-fashion', 
     fashionController.getAllFashions
 );
 router.get(
