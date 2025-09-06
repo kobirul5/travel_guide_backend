@@ -60,10 +60,24 @@ const deleteReview = catchAsync(async (req, res) => {
   });
 });
 
+const getRestaurantsReviews = catchAsync(async (req, res) => {
+  const options = req.query;
+  const reviewerType = req.params.reviewerType
+
+  const result = await reviewService.getRestaurantsReviews(options, reviewerType);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Reviews fetched successfully!',
+    data: result,
+  });
+})
+
 export const reviewController = {
   createReview,
   getAllReviews,
   getReviewById,
   approveReview,
   deleteReview,
+  getRestaurantsReviews
 };

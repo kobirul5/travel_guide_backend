@@ -6,7 +6,6 @@ import { hotelsRoutes } from "../modules/hotels/hotels.routes";
 import { touristSpotsRoutes } from "../modules/touristSpots/touristSpots.routes";
 import { fileUploadRoutes } from "../modules/fileUpload/fileUpload.routes";
 import { ServiceRoutes } from "../modules/service/service.routes";
-import path from "path";
 import { reviewRoutes } from "../modules/review/review.routes";
 import { sponsorRoutes } from "../modules/sponsor/sponsor.routes";
 

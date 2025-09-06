@@ -18,6 +18,13 @@ router.get(
     auth(),
     reviewController.getAllReviews
 );
+
+router.get(
+    '/:reviewerType',
+    auth(),
+    reviewController.getRestaurantsReviews
+)
+
 router.get(
     '/single/:id',
     auth(),

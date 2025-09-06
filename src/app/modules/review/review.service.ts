@@ -254,10 +254,75 @@ const remove = async (id: string) => {
   return await prisma.review.delete({ where: { id } });
 };
 
+
+const getRestaurantsReviews = async (options: IGetAllOptions = {}, reviewerType: string) => {
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
+
+    let receiverType = null;
+    switch (reviewerType) {
+      case "restaurant":
+        receiverType = ReviewReceiverType.RESTAURANT;
+        break;
+      case "hotel":
+        receiverType = ReviewReceiverType.HOTEL;
+        break;
+      case "tourist-spot":
+        receiverType = ReviewReceiverType.TOURIST_SPOT;
+        break;
+      case "service":
+        receiverType = ReviewReceiverType.SERVICE;
+        break;
+      case "sponsor":
+        receiverType = ReviewReceiverType.SPONSOR;
+        break;
+      default:
+        throw new ApiError(httpStatus.BAD_REQUEST, "Invalid receiver type! type must be one of: 'restaurant', 'hotel', 'tourist-spot', 'service'");
+    }
+
+
+
+
+  const filter: Prisma.ReviewWhereInput = {
+    receiverType: receiverType,
+  };
+
+  const reviews = await prisma.review.findMany({
+    where: filter,
+    skip,
+    take: limit,
+    orderBy: { [sortBy || "createdAt"]: sortOrder || "desc" },
+    include: {
+      sender: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          profileImage: true,
+        },
+      }, // sender details
+    },
+  });
+
+  const total = await prisma.review.count({ where: filter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: reviews,
+  };
+};
+
+
 export const reviewService = {
   create,
   getAllReviews,
   getSingleReview,
   approveReview,
   remove,
+  getRestaurantsReviews
 };

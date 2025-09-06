@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const createSchema = z.object({
-  Name: z.string().min(1, " name is required!"),
+  serviceName: z.string().min(1, " name is required!"),
   category: z.string().min(1, "Category is required!"),
   address: z.string().min(1, "Address is required!"),
   phone: z.string().min(1, "Phone is required!"),
