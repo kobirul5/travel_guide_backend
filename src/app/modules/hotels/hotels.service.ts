@@ -225,7 +225,6 @@ const updateHotelService = async ({
 };
 
 
-
 const deleteHotelService = async ({ hotelId, userId }: { hotelId: string; userId: string }) => {
 
   const user = await prisma.user.findUnique({ where: { id: userId } });

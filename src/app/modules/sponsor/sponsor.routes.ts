@@ -16,7 +16,7 @@ router.post(
     sponsorController.createSponsor
 );
 router.get(
-    '/all-s', 
+    '/all-sponsor', 
     sponsorController.getAllSponsors
 );
 router.get(
