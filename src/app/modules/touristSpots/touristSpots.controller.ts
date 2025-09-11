@@ -6,7 +6,7 @@ import sendResponse from '../../../shared/sendResponse';
 
 const createTouristSpots = catchAsync(async (req, res) => {
 
-  const parsedData = JSON.parse(req.body.data);
+  const parsedData = req.body;
   const imagesFiles = (req.files as any)?.images || [];
   const videoFile = (req.files as any)?.video?.[0];
 

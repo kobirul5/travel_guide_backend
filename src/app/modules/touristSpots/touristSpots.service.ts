@@ -73,7 +73,7 @@ export const getAllTouristSpots = async (options: IGetAllOptions = {}, userId: s
     ? {
         OR: [
           { name: { contains: options.search, mode: "insensitive" } },
-          { adress: { contains: options.search, mode: "insensitive" } },
+          {  address : { contains: options.search, mode: "insensitive" } },
           { description: { contains: options.search, mode: "insensitive" } },
         ],
       }

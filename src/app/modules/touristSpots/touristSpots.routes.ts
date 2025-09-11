@@ -15,7 +15,7 @@ router.post(
     { name: "images", maxCount: 10 },
     { name: "video", maxCount: 1 },
   ]),
-    // validateRequest(touristSpotsValidation.createSchema),
+    validateRequest(touristSpotsValidation.createSchema),
     touristSpotsController.createTouristSpots
 );
 router.get(

@@ -8,6 +8,7 @@ const validateRequest =
       if(req.body.data){
         req.body = JSON.parse(req.body.data);
       }
+      console.log(req.body);
       await schema.parseAsync(req.body);
       return next();
     } catch (err) {

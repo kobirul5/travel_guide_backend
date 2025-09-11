@@ -114,7 +114,7 @@ model HotelRoom {
 model TouristSpot {
   id             String   @id @default(auto()) @map("_id") @db.ObjectId
   name           String   @default("")
-  adress         String   @default("")
+   address          String   @default("")
   description    String   @default("")
   facilities     String[] @default([])
   culture        String[] @default([])
