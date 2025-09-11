@@ -2,7 +2,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { IHotelCreateInput } from "./hotel.interface";
-import { Prisma, UserRole } from "@prisma/client";
+import { HotelType, Prisma, UserRole } from "@prisma/client";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
@@ -15,13 +15,17 @@ type IGetAllOptions = {
 };
 
 
-const createHotelService = async ({data, userId}: {data: IHotelCreateInput, userId: string}) => {
+const createHotelService = async ({ data, userId }: { data: IHotelCreateInput, userId: string }) => {
 
-  const { name, address, whatsapp, phone, instagram, description, hotelImage, rooms } = data;
+  const { name, address, whatsapp, phone, instagram, description, hotelImage, rooms, type } = data;
 
 
   if (rooms && rooms.length < 1) {
     throw new ApiError(400, "At least one room is required");
+  }
+
+  if (type !== HotelType.HOTEL && type !== HotelType.POSADAS) {
+    throw new ApiError(400, "Type must be either 'HOTEL' or 'POSADAS'");
   }
 
   const hotel = await prisma.hotels.create({
@@ -31,24 +35,25 @@ const createHotelService = async ({data, userId}: {data: IHotelCreateInput, user
       whatsapp,
       phone,
       instagram,
+      type,
       description,
       hotelImage,
       rooms: rooms
         ? {
-            create: rooms.map((room: any) => ({
-              roomName: room.roomName,
-              beds: room.beds,
-              washrooms: room.washrooms,
-              pariking: room.pariking || false,
-              gym: room.gym || false,
-              swimmingPool: room.swimmingPool || false,
-              wifi: room.wifi || false,
-              ac: room.ac || false,
-              breakfast: room.breakfast || false,
-              price: room.price,
-              roomPictures: room.roomPictures || [],
-            })),
-          }
+          create: rooms.map((room: any) => ({
+            roomName: room.roomName,
+            beds: room.beds,
+            washrooms: room.washrooms,
+            pariking: room.pariking || false,
+            gym: room.gym || false,
+            swimmingPool: room.swimmingPool || false,
+            wifi: room.wifi || false,
+            ac: room.ac || false,
+            breakfast: room.breakfast || false,
+            price: room.price,
+            roomPictures: room.roomPictures || [],
+          })),
+        }
         : undefined,
     },
     include: {
@@ -60,7 +65,7 @@ const createHotelService = async ({data, userId}: {data: IHotelCreateInput, user
 };
 
 
-const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
+const getAllHotelsAndPosadas = async (userId: string, options: IGetAllOptions = {}) => {
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
@@ -71,12 +76,12 @@ const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
 
   const searchFilter: Prisma.HotelsWhereInput = options.search
     ? {
-        OR: [
-          { name: { contains: options.search, mode: "insensitive" } },
-          { address: { contains: options.search, mode: "insensitive" } },
-          { description: { contains: options.search, mode: "insensitive" } },
-        ],
-      }
+      OR: [
+        { name: { contains: options.search, mode: "insensitive" } },
+        { address: { contains: options.search, mode: "insensitive" } },
+        { description: { contains: options.search, mode: "insensitive" } },
+      ],
+    }
     : {};
 
 
@@ -107,18 +112,119 @@ const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
     data: items,
   };
 };
-
-const getById = async ({hotelId, userId}: {hotelId: string, userId: string}) => {
+const getAllPosadas = async (userId: string, options: IGetAllOptions = {}) => {
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
-  
-  const item = await prisma.hotels.findUnique({ 
-    where: { id: hotelId } ,
+
+  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+
+
+  const searchFilter: Prisma.HotelsWhereInput = {
+    type: HotelType.POSADAS,  // filter by type
+    ...(options.search
+      ? {
+        OR: [
+          { name: { contains: options.search, mode: "insensitive" } },
+          { address: { contains: options.search, mode: "insensitive" } },
+          { description: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+      : {}),
+  };
+
+
+  const items = await prisma.hotels.findMany({
+    where: searchFilter,
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+    include: { rooms: true },
+  });
+
+  if (!items || items.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Hotels not found!");
+  }
+
+
+  const total = await prisma.hotels.count({ where: searchFilter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: items,
+  };
+};
+const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+
+  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+
+
+  const searchFilter: Prisma.HotelsWhereInput = {
+    type: HotelType.HOTEL,  // filter by type
+    ...(options.search
+      ? {
+        OR: [
+          { name: { contains: options.search, mode: "insensitive" } },
+          { address: { contains: options.search, mode: "insensitive" } },
+          { description: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+      : {}),
+  };
+
+
+  const items = await prisma.hotels.findMany({
+    where: searchFilter,
+    skip,
+    take: limit,
+    orderBy: {
+      [sortBy]: sortOrder,
+    },
+    include: { rooms: true },
+  });
+
+  if (!items || items.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Hotels not found!");
+  }
+
+
+  const total = await prisma.hotels.count({ where: searchFilter });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: items,
+  };
+};
+
+
+const getById = async ({ hotelId, userId }: { hotelId: string, userId: string }) => {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+
+  const item = await prisma.hotels.findUnique({
+    where: { id: hotelId },
     include: { rooms: true }
   });
-  if (!item) throw new ApiError(httpStatus.NOT_FOUND,'Hotels not found!');
+  if (!item) throw new ApiError(httpStatus.NOT_FOUND, 'Hotels not found!');
   return item;
 };
 
@@ -133,7 +239,7 @@ const updateHotelService = async ({
 }) => {
   console.log(user);
   if (!user || user.role !== UserRole.ADMIN) {
-    throw new ApiError(httpStatus.BAD_REQUEST,"Admin access required");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Admin access required");
   }
 
   const { name, address, whatsapp, instagram, description, hotelImage, rooms } = data;
@@ -144,7 +250,7 @@ const updateHotelService = async ({
     include: { rooms: true },
   });
 
-  if (!existingHotel) throw new ApiError(httpStatus.NOT_FOUND,"Hotel not found");
+  if (!existingHotel) throw new ApiError(httpStatus.NOT_FOUND, "Hotel not found");
 
   // Existing and incoming room IDs
   const existingRoomIds = existingHotel.rooms.map((r) => r.id);
@@ -270,8 +376,10 @@ const deleteHotelService = async ({ hotelId, userId }: { hotelId: string; userId
 
 export const hotelsService = {
   createHotelService,
-  getAllHotels,
+  getAllHotelsAndPosadas,
   getById,
   updateHotelService,
   deleteHotelService,
+  getAllPosadas,
+  getAllHotels
 };

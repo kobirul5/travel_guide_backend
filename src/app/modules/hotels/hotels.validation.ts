@@ -12,6 +12,7 @@ const roomCreateSchema = z.object({
   washrooms: z.number().int().nonnegative({ message: "washrooms must be >= 0" }),
   pariking: z.boolean().optional(),        // defaults handled in service/DB
   gym: z.boolean().optional(),
+  type: z.string().optional(),
   swimmingPool: z.boolean().optional(),
   wifi: z.boolean().optional(),
   ac: z.boolean().optional(),
@@ -26,6 +27,7 @@ const roomUpdateSchema = z.object({
   washrooms: z.number().int().nonnegative().optional(),
   pariking: z.boolean().optional(),
   gym: z.boolean().optional(),
+  type: z.string().optional(),
   swimmingPool: z.boolean().optional(),
   wifi: z.boolean().optional(),
   ac: z.boolean().optional(),

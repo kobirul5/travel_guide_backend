@@ -9,7 +9,16 @@ const router = Router();
 
 router.get('/',
     auth(), 
-    hotelsController.getAllHotelss);
+    hotelsController.getAllHotelsAndPosadas
+);
+router.get('/posadas',
+    auth(), 
+    hotelsController.getAllPosadas
+);
+router.get('/all-hotels',
+    auth(), 
+    hotelsController.getAllHotels
+);
 
 router.post(
     '/create',

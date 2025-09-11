@@ -16,7 +16,29 @@ const createHotels = catchAsync(async (req, res) => {
   });
 });
 
-const getAllHotelss = catchAsync(async (req, res) => {
+const getAllHotelsAndPosadas = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const options = req.query;
+  const result = await hotelsService.getAllHotelsAndPosadas(userId, options);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hotelss fetched successfully!',
+    data: result,
+  });
+});
+const getAllPosadas = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const options = req.query;
+  const result = await hotelsService.getAllPosadas(userId, options);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hotelss fetched successfully!',
+    data: result,
+  });
+});
+const getAllHotels = catchAsync(async (req, res) => {
   const userId = req.user.id;
   const options = req.query;
   const result = await hotelsService.getAllHotels(userId, options);
@@ -67,8 +89,10 @@ const deleteHotels = catchAsync(async (req, res) => {
 
 export const hotelsController = {
   createHotels,
-  getAllHotelss,
+  getAllHotelsAndPosadas,
   getHotelsById,
   updateHotels,
   deleteHotels,
+  getAllPosadas,
+  getAllHotels
 };
