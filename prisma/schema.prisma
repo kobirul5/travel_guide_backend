@@ -34,6 +34,13 @@ model User {
   Review        Review[] @relation("SenderReviews")
 }
 
+model Visitor {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+
 // restaurant and menu models
 model Restaurants {
   id            String           @id @default(auto()) @map("_id") @db.ObjectId
@@ -87,6 +94,7 @@ enum HotelType {
   HOTEL
   POSADAS
 }
+
 
 model HotelRoom {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId

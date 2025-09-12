@@ -11,6 +11,7 @@ import { sponsorRoutes } from "../modules/sponsor/sponsor.routes";
 import { fashionRoutes } from "../modules/fashion/fashion.routes";
 import { beacheRoutes } from "../modules/beache/beache.routes";
 import { barsRoutes } from "../modules/bars/bars.routes";
+import { dashboardRoutes } from "../modules/dashboard/dashboard.routes";
 
 
 const router = express.Router();
@@ -63,6 +64,10 @@ const moduleRoutes = [
   {
     path: "/bars",
     route: barsRoutes
+  },
+  {
+    path: "/dashboard",
+    route: dashboardRoutes
   }
 ];
 
