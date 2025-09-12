@@ -5,7 +5,7 @@ import prisma from "../../shared/prisma";
 
 export const initiateSuperAdmin = async () => {
   try {
-    const email = "superadmin@seoagenciaseo.com";
+    const email = "admin@seoagenciaseo.com";
     const hashedPassword = await bcrypt.hash(
       "123456789",
       Number(config.bcrypt_salt_rounds)
@@ -13,7 +13,7 @@ export const initiateSuperAdmin = async () => {
 
     const existingUser = await prisma.user.findUnique({ where: { email , role: UserRole.ADMIN} });
     if (existingUser) {
-      console.log("Super admin already exists");
+      console.log(" admin already exists");
       return;
     }
 
@@ -27,8 +27,8 @@ export const initiateSuperAdmin = async () => {
       },
     });
 
-    console.log("Super admin created or updated successfully");
+    console.log(" admin created or updated successfully");
   } catch (error) {
-    console.error("Failed to initiate super admin:", error);
+    console.error("Failed to initiate  admin:", error);
   }
 };
