@@ -10,6 +10,8 @@ export interface IMenuInput {
 export interface IRestaurantCreateInput {
   name: string;
   address: string;
+  lat: number;
+  lng: number;
   whatsapp: string;
   instagram: string;
   description: string;

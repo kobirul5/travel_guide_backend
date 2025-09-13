@@ -9,8 +9,11 @@ export const objectId = z
 const roomCreateSchema = z.object({
   roomName: z.string().min(1, "roomName is required"),
   beds: z.number().int().nonnegative({ message: "beds must be >= 0" }),
-  washrooms: z.number().int().nonnegative({ message: "washrooms must be >= 0" }),
-  pariking: z.boolean().optional(),        // defaults handled in service/DB
+  washrooms: z
+    .number()
+    .int()
+    .nonnegative({ message: "washrooms must be >= 0" }),
+  pariking: z.boolean().optional(), // defaults handled in service/DB
   gym: z.boolean().optional(),
   type: z.string().optional(),
   swimmingPool: z.boolean().optional(),
@@ -41,6 +44,8 @@ const roomUpdateSchema = z.object({
 const createSchema = z.object({
   name: z.string().min(1, { message: "Hotel name is required!" }),
   address: z.string().min(1, { message: "Hotel address is required!" }),
+  lat: z.number({ invalid_type_error: "Lat must be a number!" }),
+  lng: z.number({ invalid_type_error: "Lng must be a number!" }),
   whatsapp: z.string().min(1, { message: "Whatsapp number is required!" }),
   phone: z.string().min(1, { message: "Phone number is required!" }),
   instagram: z.string().min(1, { message: "Instagram username is required!" }),
@@ -54,6 +59,8 @@ const createSchema = z.object({
 const updateSchema = z.object({
   name: z.string().optional(),
   address: z.string().optional(),
+  lat: z.number().optional(),
+  lng: z.number().optional(),
   whatsapp: z.string().optional(),
   phone: z.string().optional(),
   instagram: z.string().optional(),

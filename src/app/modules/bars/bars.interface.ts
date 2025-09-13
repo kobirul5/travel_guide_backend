@@ -3,6 +3,8 @@ export interface Ibars {
   barsName: string;
   category: string;
   address: string;
+  lat: number;
+  lng: number;
   phone: string;
   facilities: string[];
   images?: string;

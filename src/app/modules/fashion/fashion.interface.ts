@@ -2,7 +2,9 @@ export interface Ifashion {
   id?: string;                  
   fashionName: string;          
   category: string;            
-  address: string;              
+  address: string;  
+  lat: number;
+  lng: number;            
   phone: string;              
   facilities: string[];         
   images?: string;            

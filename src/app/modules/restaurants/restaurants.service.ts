@@ -16,7 +16,7 @@ type IGetAllOptions = {
 
 
 const create = async (data: IRestaurantCreateInput) => {
-  const { name, address, whatsapp, instagram, description, productImage, menus } = data;
+  const { name, address, lat, lng, whatsapp, instagram, description, productImage, menus } = data;
 
   if (!menus || menus.length < 1) {
     throw new ApiError(400, "At least one menu is required");
@@ -26,6 +26,8 @@ const create = async (data: IRestaurantCreateInput) => {
     data: {
       name,
       address,
+      lat,
+      lng,
       whatsapp,
       instagram,
       description,

@@ -3,6 +3,8 @@ import { HotelType } from "@prisma/client";
 export interface IHotelCreateInput {
   name: string;
   address: string;
+  lat: number;
+  lng: number;
   whatsapp?: string;
   phone?: string;
   type?: HotelType;

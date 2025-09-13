@@ -17,7 +17,7 @@ type IGetAllOptions = {
 
 const createHotelService = async ({ data, userId }: { data: IHotelCreateInput, userId: string }) => {
 
-  const { name, address, whatsapp, phone, instagram, description, hotelImage, rooms, type } = data;
+  const { name, address, lat, lng, whatsapp, phone, instagram, description, hotelImage, rooms, type } = data;
 
 
   if (rooms && rooms.length < 1) {
@@ -32,6 +32,8 @@ const createHotelService = async ({ data, userId }: { data: IHotelCreateInput, u
     data: {
       name,
       address,
+      lat,
+      lng,
       whatsapp,
       phone,
       instagram,
