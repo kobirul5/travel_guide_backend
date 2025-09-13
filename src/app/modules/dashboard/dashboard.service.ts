@@ -1,7 +1,7 @@
 import prisma from "../../../shared/prisma";
 
 const getAll = async () => {
-  // Total counts
+  // 1️⃣ Total counts
   const [totalUsers, totalRestaurants, totalBars, totalHotels, totalVisitors, totalSponsors] =
     await Promise.all([
       prisma.user.count(),
@@ -12,61 +12,39 @@ const getAll = async () => {
       prisma.sponsor.count(),
     ]);
 
-  // Today (Asia/Dhaka)
-  const today = new Date();
-  const offset = 6 * 60; // Dhaka = UTC+6
-  const todayDhaka = new Date(today.getTime() + offset * 60 * 1000);
+  // 2️⃣ Generate last 7 days array (UTC-based)
+  const todayUTC = new Date();
+  const last7DaysVisitors: { date: string; count: number }[] = [];
 
-  // 7 days ago in Dhaka time
-  const sevenDaysAgoDhaka = new Date(todayDhaka);
-  sevenDaysAgoDhaka.setDate(todayDhaka.getDate() - 6);
+  for (let i = 6; i >= 0; i--) {
+    // Compute the day in UTC
+    const d = new Date(todayUTC.getTime() - i * 24 * 60 * 60 * 1000);
 
-  // MongoDB aggregation (Asia/Dhaka timezone)
-  const rawResult: any = await prisma.$runCommandRaw({
-    aggregate: "Visitor",
-    pipeline: [
-      { $match: { createdAt: { $gte: sevenDaysAgoDhaka } } },
-      {
-        $group: {
-          _id: {
-            $dateToString: {
-              format: "%Y-%m-%d",
-              date: "$createdAt",
-              timezone: "Asia/Dhaka", // Dhaka timezone
-            },
-          },
-          count: { $sum: 1 },
-        },
+    // Start and end of that day in UTC
+    const startUTC = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0));
+    const endUTC = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999));
+
+    // Count visitors for that day
+    const count = await prisma.visitor.count({
+      where: {
+        createdAt: { gte: startUTC, lte: endUTC },
       },
-      { $sort: { _id: 1 } },
-    ],
-    cursor: {},
-  });
+    });
 
- // Map date -> number
-const visitorsMap: Map<string, number> = new Map(
-  rawResult.cursor?.firstBatch?.map((v: any) => [v._id, v.count]) || []
-);
+    // Use YYYY-MM-DD in UTC for date field
+    const dateStr = startUTC.toISOString().split("T")[0];
+    last7DaysVisitors.push({ date: dateStr, count });
+  }
 
-const last7DaysVisitors: { date: string; count: number }[] = [];
-
-for (let i = 0; i < 7; i++) {
-  const d = new Date(sevenDaysAgoDhaka);
-  d.setDate(sevenDaysAgoDhaka.getDate() + i);
-  const dateStr = d.toISOString().split("T")[0]; // YYYY-MM-DD
-  const count = visitorsMap.get(dateStr) ?? 0; // Use nullish coalescing to ensure number
-  last7DaysVisitors.push({ date: dateStr, count });
-}
-
-
+  // 3️⃣ Return final stats
   return {
     totalUsers,
     totalRestaurants,
     totalBars,
     totalHotels,
     totalVisitors,
-    totalSponsors
-    // last7DaysVisitors,
+    totalSponsors,
+    last7DaysVisitors,
   };
 };
 
