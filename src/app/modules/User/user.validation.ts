@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const CreateUserValidationSchema = z.object({
- fullName: z.string().min(1, "Full name is required"),
+  fullName: z.string().min(1, "Full name is required"),
   email: z.string().email("Invalid email address"),
   phoneNumber: z.string().min(1, "Phone number is required"),
   country: z.string().min(1, "Country is required"),
@@ -14,9 +14,15 @@ const updateUserSchema = z.object({
   fullName: z.string().optional(),
   // email: z.string().email("Invalid email address").optional(),
   phoneNumber: z.string().optional(),
-  password: z.string().min(6, "Password must be at least 6 characters long").optional(),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters long")
+    .optional(),
   gender: z.string().optional(),
   country: z.string().optional(),
+  address: z.string().optional(),
+  drivingLicenseNo: z.string().optional(),
+  vehiclesNumber: z.string().optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
   fcmToken: z.string().optional(),
@@ -30,5 +36,5 @@ const updateUserSchema = z.object({
 
 export const UserValidation = {
   CreateUserValidationSchema,
-  updateUserSchema
+  updateUserSchema,
 };
