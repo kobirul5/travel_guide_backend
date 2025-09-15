@@ -47,6 +47,9 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
     case "SERVICE":
       receiverExists = await prisma.service.findUnique({ where: { id: review.receiverId } });
       break;
+    case "SPONSOR":
+      receiverExists = await prisma.sponsor.findUnique({ where: { id: review.receiverId } });
+      break;
     default:
       throw new ApiError(httpStatus.FORBIDDEN, "Invalid receiverType!");
   }
