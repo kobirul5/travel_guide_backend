@@ -96,7 +96,7 @@ const getAllfashions = async (options: IGetAllOptions = {}, userId: string) => {
       total,
       totalPages: Math.ceil(total / limit),
     },
-    data: items,
+    data: itemsWithDistance,
   };
 };
 

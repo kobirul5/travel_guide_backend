@@ -269,8 +269,6 @@ const create = async ({
   return result;
 };
 
-
-
 const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
