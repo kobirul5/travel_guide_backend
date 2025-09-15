@@ -6,6 +6,7 @@ import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
+import { haversine } from "../../../helpars/haversine";
 
 /**
  * Create fashion
@@ -43,8 +44,11 @@ const createfashion = async ({
 /**
  * Get all fashions (with pagination + search)
  */
-const getAllfashions = async (options: IGetAllOptions = {}) => {
+const getAllfashions = async (options: IGetAllOptions = {}, userId: string) => {
   const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
   const searchFilter: Prisma.FashionWhereInput = options.search
     ? {
@@ -67,6 +71,21 @@ const getAllfashions = async (options: IGetAllOptions = {}) => {
   if (!items || items.length === 0) {
     throw new ApiError(httpStatus.NOT_FOUND, "Fashions not found!");
   }
+
+    
+   //  Add distance
+  const itemsWithDistance = items.map((rest) => {
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng }, // user location
+      { lat: rest.lat, lng: rest.lng } // restaurant location
+    );
+
+    
+    return {
+      ...rest,
+      distance: Number(distance.toFixed(2)), // 2 decimal এ round
+    };
+  });
 
   const total = await prisma.fashion.count({ where: searchFilter });
 

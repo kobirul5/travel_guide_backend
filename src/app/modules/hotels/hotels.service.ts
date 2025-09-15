@@ -5,6 +5,7 @@ import { IHotelCreateInput } from "./hotel.interface";
 import { HotelType, Prisma, UserRole } from "@prisma/client";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
+import { haversine } from "../../../helpars/haversine";
 
 type IGetAllOptions = {
   page?: number;
@@ -102,6 +103,22 @@ const getAllHotelsAndPosadas = async (userId: string, options: IGetAllOptions = 
   }
 
 
+
+   //  Add distance
+  const itemsWithDistance = items.map((rest) => {
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng }, // user location
+      { lat: rest.lat, lng: rest.lng } // restaurant location
+    );
+
+    
+    return {
+      ...rest,
+      distance: Number(distance.toFixed(2)), // 2 decimal এ round
+    };
+  });
+
+
   const total = await prisma.hotels.count({ where: searchFilter });
 
   return {
@@ -111,7 +128,7 @@ const getAllHotelsAndPosadas = async (userId: string, options: IGetAllOptions = 
       total,
       totalPages: Math.ceil(total / limit),
     },
-    data: items,
+    data: itemsWithDistance,
   };
 };
 const getAllPosadas = async (userId: string, options: IGetAllOptions = {}) => {
@@ -154,6 +171,21 @@ const getAllPosadas = async (userId: string, options: IGetAllOptions = {}) => {
 
   const total = await prisma.hotels.count({ where: searchFilter });
 
+  
+   //  Add distance
+  const itemsWithDistance = items.map((rest) => {
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng }, // user location
+      { lat: rest.lat, lng: rest.lng } // restaurant location
+    );
+
+    
+    return {
+      ...rest,
+      distance: Number(distance.toFixed(2)), // 2 decimal এ round
+    };
+  });
+
   return {
     meta: {
       page,
@@ -161,7 +193,7 @@ const getAllPosadas = async (userId: string, options: IGetAllOptions = {}) => {
       total,
       totalPages: Math.ceil(total / limit),
     },
-    data: items,
+    data: itemsWithDistance,
   };
 };
 const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
@@ -202,6 +234,22 @@ const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
   }
 
 
+  
+   //  Add distance
+  const itemsWithDistance = items.map((rest) => {
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng }, // user location
+      { lat: rest.lat, lng: rest.lng } // restaurant location
+    );
+
+    
+    return {
+      ...rest,
+      distance: Number(distance.toFixed(2)), // 2 decimal এ round
+    };
+  });
+
+
   const total = await prisma.hotels.count({ where: searchFilter });
 
   return {
@@ -211,7 +259,7 @@ const getAllHotels = async (userId: string, options: IGetAllOptions = {}) => {
       total,
       totalPages: Math.ceil(total / limit),
     },
-    data: items,
+    data: itemsWithDistance, 
   };
 };
 

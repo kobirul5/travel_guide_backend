@@ -17,10 +17,12 @@ router.post(
 );
 router.get(
     '/all-fashion', 
+    auth(),
     fashionController.getAllFashions
 );
 router.get(
     '/details/:id', 
+    auth(),
     fashionController.getFashionById
 );
 router.patch(

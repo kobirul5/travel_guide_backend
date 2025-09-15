@@ -6,6 +6,7 @@ import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
+import { haversine } from "../../../helpars/haversine";
 
 
 const createservice = async ({
@@ -53,8 +54,11 @@ const createservice = async ({
   return createdService;
 };
 
-const getAllservices = async (options: IGetAllOptions = {}) => {
+const getAllservices = async (options: IGetAllOptions = {}, userId: string) => {
   const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
   // Search filter
   const searchFilter: Prisma.ServiceWhereInput = options.search
@@ -80,6 +84,21 @@ const getAllservices = async (options: IGetAllOptions = {}) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Sponsor services not found!");
   }
 
+  
+   //  Add distance
+  const itemsWithDistance = items.map((rest) => {
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng }, // user location
+      { lat: rest.lat, lng: rest.lng } // restaurant location
+    );
+
+    
+    return {
+      ...rest,
+      distance: Number(distance.toFixed(2)), // 2 decimal এ round
+    };
+  });
+
   // Total count for pagination
   const total = await prisma.service.count({ where: searchFilter });
 
@@ -90,7 +109,7 @@ const getAllservices = async (options: IGetAllOptions = {}) => {
       total,
       totalPages: Math.ceil(total / limit),
     },
-    data: items,
+    data: itemsWithDistance,
   };
 };
 

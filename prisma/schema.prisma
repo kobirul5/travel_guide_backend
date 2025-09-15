@@ -8,28 +8,28 @@ datasource db {
 }
 
 model User {
-  id            String     @id @default(auto()) @map("_id") @db.ObjectId
-  fullName      String?    @default("")
-  email         String     @unique
-  phoneNumber   String?    @default("")
-  password      String
-  gender        String?    @default("")
-  country       String?    @default("")
-  address       String     @default("")
-  drivingLicenseNo String? @default("")
-  vehiclesNumber   String? @default("")
-  lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
-  fcmToken      String?    @default("")
-  profileImage  String?    @default("")
-  about         String?    @default("")
-  isVerifyEmail Boolean?   @default(false)
-  otp           Int?
-  otpExpiresAt  DateTime?  @default(now())
-  role          UserRole   @default(USER)
-  status        UserStatus @default(ACTIVE)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt 
+  id               String     @id @default(auto()) @map("_id") @db.ObjectId
+  fullName         String?    @default("")
+  email            String     @unique
+  phoneNumber      String?    @default("")
+  password         String
+  gender           String?    @default("")
+  country          String?    @default("")
+  address          String     @default("")
+  drivingLicenseNo String?    @default("")
+  vehiclesNumber   String?    @default("")
+  lat              Float      @default(0) // Latitude as number
+  lng              Float      @default(0) // Longitude as number
+  fcmToken         String?    @default("")
+  profileImage     String?    @default("")
+  about            String?    @default("")
+  isVerifyEmail    Boolean?   @default(false)
+  otp              Int?
+  otpExpiresAt     DateTime?  @default(now())
+  role             UserRole   @default(USER)
+  status           UserStatus @default(ACTIVE)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   // Relations for chat, rooms, reviews, notifications:
   roomsSent     Room[]   @relation("SenderRelation")
@@ -50,8 +50,8 @@ model Restaurants {
   id            String           @id @default(auto()) @map("_id") @db.ObjectId
   name          String           @default("")
   address       String           @default("")
-  lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float            @default(0) // Latitude as number
+  lng           Float            @default(0) // Longitude as number
   whatsapp      String           @default("")
   instagram     String           @default("")
   averageRating Float            @default(0)
@@ -83,8 +83,8 @@ model Hotels {
   id            String      @id @default(auto()) @map("_id") @db.ObjectId
   name          String      @default("")
   address       String      @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float       @default(0) // Latitude as number
+  lng           Float       @default(0) // Longitude as number
   whatsapp      String      @default("")
   phone         String      @default("")
   type          HotelType   @default(HOTEL)
@@ -130,8 +130,8 @@ model TouristSpot {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   name          String   @default("")
   address       String   @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
   description   String   @default("")
   facilities    String[] @default([])
   culture       String[] @default([])
@@ -170,8 +170,8 @@ model Sponsor {
   logo          String   @default("")
   category      String   @default("")
   address       String   @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
   phone         String   @default("")
   averageRating Float    @default(0)
   facilities    String[] // array of facility descriptions
@@ -185,8 +185,8 @@ model Service {
   serviceName   String   @default("")
   category      String   @default("")
   address       String   @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
   averageRating Float    @default(0)
   phone         String   @default("")
   facilities    String[] // array of facility descriptions
@@ -200,8 +200,8 @@ model Fashion {
   fashionName   String   @default("")
   category      String   @default("")
   address       String   @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
   averageRating Float    @default(0)
   phone         String   @default("")
   facilities    String[] @default([])
@@ -215,8 +215,8 @@ model Beache {
   beacheName    String   @default("")
   category      String   @default("")
   address       String   @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
   averageRating Float    @default(0)
   phone         String   @default("")
   facilities    String[] @default([])
@@ -230,8 +230,8 @@ model Bars {
   barName       String   @default("")
   category      String   @default("")
   address       String   @default("")
- lat Float   @default(0)    // Latitude as number
-  lng Float   @default(0)    // Longitude as number
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
   averageRating Float    @default(0)
   phone         String   @default("")
   facilities    String[] @default([])

@@ -22,7 +22,8 @@ const createFashion = catchAsync(async (req, res) => {
 
 const getAllFashions = catchAsync(async (req, res) => {
   const options = req.query;
-  const result = await fashionService.getAllfashions(options);
+  const userId = req.user?.id;
+  const result = await fashionService.getAllfashions(options, userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

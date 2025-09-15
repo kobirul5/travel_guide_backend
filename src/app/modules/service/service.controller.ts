@@ -22,7 +22,8 @@ const createService = catchAsync(async (req, res) => {
 
 const getAllServices = catchAsync(async (req, res) => {
   const options = req.query;
-  const result = await serviceListService.getAllservices(options);
+  const userId = req.user?.id;
+  const result = await serviceListService.getAllservices(options as any, userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

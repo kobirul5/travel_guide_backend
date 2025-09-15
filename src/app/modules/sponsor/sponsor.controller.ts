@@ -22,7 +22,8 @@ const createSponsor = catchAsync(async (req, res) => {
 
 const getAllSponsors = catchAsync(async (req, res) => {
   const options = req.query;
-  const result = await sponsorService.getAllSponsors(options);
+  const userId = req.user?.id;
+  const result = await sponsorService.getAllSponsors(options, userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
