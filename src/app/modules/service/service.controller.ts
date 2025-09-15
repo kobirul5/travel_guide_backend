@@ -1,21 +1,22 @@
-
-import catchAsync from '../../../shared/catchAsync';
-import sendResponse from '../../../shared/sendResponse';
-import { serviceListService } from './service.service';
-import httpStatus from 'http-status';
+import catchAsync from "../../../shared/catchAsync";
+import sendResponse from "../../../shared/sendResponse";
+import { serviceListService } from "./service.service";
+import httpStatus from "http-status";
 
 const createService = catchAsync(async (req, res) => {
-
-  const data = req.body
+  const data = req.body;
   const userId = req.user.id;
   const imagesFiles = (req.files as any)?.images || [];
 
-
-  const result = await serviceListService.createservice({data, userId, imagesFiles});
+  const result = await serviceListService.createservice({
+    data,
+    userId,
+    imagesFiles,
+  });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,
-    message: 'service created successfully!',
+    message: "service created successfully!",
     data: result,
   });
 });
@@ -23,11 +24,14 @@ const createService = catchAsync(async (req, res) => {
 const getAllServices = catchAsync(async (req, res) => {
   const options = req.query;
   const userId = req.user?.id;
-  const result = await serviceListService.getAllservices(options as any, userId);
+  const result = await serviceListService.getAllservices(
+    options as any,
+    userId
+  );
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'services fetched successfully!',
+    message: "services fetched successfully!",
     data: result,
   });
 });
@@ -37,22 +41,25 @@ const getServiceById = catchAsync(async (req, res) => {
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'service fetched successfully!',
+    message: "service fetched successfully!",
     data: result,
   });
 });
 
 const updateService = catchAsync(async (req, res) => {
-
   const id = req.params.id;
   const parsedData = req.body;
   const imagesFiles = (req.files as any)?.images || [];
 
-  const result = await serviceListService.updateservice({ id, parsedData, imagesFiles,});
+  const result = await serviceListService.updateservice({
+    id,
+    parsedData,
+    imagesFiles,
+  });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'service updated successfully!',
+    message: "service updated successfully!",
     data: result,
   });
 });
@@ -61,24 +68,23 @@ const deleteService = catchAsync(async (req, res) => {
   const userId = req.user.id;
   const id = req.params.id;
   console.log(id, userId);
-  const result = await serviceListService.removeservice({id, userId});
+  const result = await serviceListService.removeservice({ id, userId });
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'service deleted successfully!',
+    message: "service deleted successfully!",
     data: null,
   });
 });
 
-
 const getAllCategory = catchAsync(async (req, res) => {
   // const options = req.query;
   const userId = req.user?.id;
-  const result = await serviceListService.getAllCategory( userId);
+  const result = await serviceListService.getAllCategory(userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'Category fetched successfully!',
+    message: "Category fetched successfully!",
     data: result,
   });
 });
@@ -89,5 +95,5 @@ export const serviceController = {
   getServiceById,
   updateService,
   deleteService,
-  getAllCategory
+  getAllCategory,
 };

@@ -1,7 +1,6 @@
-
-import ApiError from '../../../errors/ApiErrors';
-import { fileUploader } from '../../../helpars/fileUploader';
-import prisma from '../../../shared/prisma';
+import ApiError from "../../../errors/ApiErrors";
+import { fileUploader } from "../../../helpars/fileUploader";
+import prisma from "../../../shared/prisma";
 
 const saveChatIntoDb = async (user: any, payload: any) => {
   const chat = await prisma.chat.create({
@@ -68,9 +67,9 @@ const deleteChatFromDb = async (user: any, id: string) => {
   return chat;
 };
 
-// upload image 
+// upload image
 const imageUpload = async (files: Express.Multer.File[]) => {
-  console.log("Uploading image")
+  console.log("Uploading image");
   if (!Array.isArray(files)) {
     throw new TypeError("Expected an array of files");
   }
@@ -86,7 +85,6 @@ const imageUpload = async (files: Express.Multer.File[]) => {
 
   return fileUrls;
 };
-
 
 export const chatServices = {
   saveChatIntoDb,

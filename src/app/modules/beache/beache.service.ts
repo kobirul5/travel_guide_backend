@@ -1,7 +1,12 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ICreateBeacheParams, IGetAllOptions, IBeache, UpdateBeacheParams } from "./beache.interface";
+import {
+  ICreateBeacheParams,
+  IGetAllOptions,
+  IBeache,
+  UpdateBeacheParams,
+} from "./beache.interface";
 import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
@@ -19,7 +24,10 @@ const createBeache = async ({
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized! Only Admin can create!");
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Unauthorized! Only Admin can create!"
+    );
 
   if (!imagesFiles || imagesFiles.length === 0) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Image is required.");
@@ -45,7 +53,8 @@ const createBeache = async ({
  * Get all Beache (with pagination + search)
  */
 const getAllBeache = async (options: IGetAllOptions = {}, userId: string) => {
-  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
@@ -72,16 +81,13 @@ const getAllBeache = async (options: IGetAllOptions = {}, userId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Beaches not found!");
   }
 
-
-    
-   //  Add distance
+  //  Add distance
   const itemsWithDistance = items.map((rest) => {
     const distance = haversine(
       { lat: user.lat, lng: user.lng }, // user location
       { lat: rest.lat, lng: rest.lng } // restaurant location
     );
 
-    
     return {
       ...rest,
       distance: Number(distance.toFixed(2)), // 2 decimal এ round
@@ -157,7 +163,10 @@ const updateBeache = async ({
   });
 
   if (!updated) {
-    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update Beache.");
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      "Failed to update Beache."
+    );
   }
 
   return updated;

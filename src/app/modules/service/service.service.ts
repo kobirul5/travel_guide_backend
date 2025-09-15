@@ -1,20 +1,26 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ICreateserviceParams, IGetAllOptions, Iservice, UpdateserviceParams } from "./service.interface ";
+import {
+  ICreateserviceParams,
+  IGetAllOptions,
+  Iservice,
+  UpdateserviceParams,
+} from "./service.interface ";
 import { fileUploader } from "../../../helpars/fileUploader";
-import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
+import {
+  deleteImageFromDigitalOcean,
+  deleteImagesFromDigitalOcean,
+} from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
 import { haversine } from "../../../helpars/haversine";
-
 
 const createservice = async ({
   data,
   userId,
   imagesFiles,
 }: ICreateserviceParams) => {
-  
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
@@ -23,10 +29,10 @@ const createservice = async ({
       "Unauthorized! Only Admin can create!"
     );
 
-    if (!imagesFiles || imagesFiles.length === 0) {
-      throw new ApiError(400, "Data is required.");
-    }
-  
+  if (!imagesFiles || imagesFiles.length === 0) {
+    throw new ApiError(400, "Data is required.");
+  }
+
   let uploadedImages: string[] = [];
   if (imagesFiles && imagesFiles.length > 0) {
     uploadedImages = await Promise.all(
@@ -55,7 +61,8 @@ const createservice = async ({
 };
 
 const getAllservices = async (options: IGetAllOptions = {}, userId: string) => {
-  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
@@ -84,15 +91,13 @@ const getAllservices = async (options: IGetAllOptions = {}, userId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, " services not found!");
   }
 
-  
-   //  Add distance
+  //  Add distance
   const itemsWithDistance = items.map((rest) => {
     const distance = haversine(
       { lat: user.lat, lng: user.lng }, // user location
       { lat: rest.lat, lng: rest.lng } // restaurant location
     );
 
-    
     return {
       ...rest,
       distance: Number(distance.toFixed(2)), // 2 decimal এ round
@@ -129,8 +134,6 @@ const getserviceById = async (id: string) => {
   return item;
 };
 
-
-
 const updateservice = async ({
   id,
   parsedData,
@@ -141,17 +144,17 @@ const updateservice = async ({
     where: { id },
   });
 
-
   if (!existingService) {
     throw new ApiError(httpStatus.NOT_FOUND, " Service not found.");
   }
 
   // Upload new images (if any) and merge with old images
-  let finalImages: string[] =  [];
+  let finalImages: string[] = [];
   if (imagesFiles && imagesFiles.length > 0) {
     const uploadedImages = await Promise.all(
-      imagesFiles.map((file) =>
-        fileUploader.uploadToDigitalOcean(file).then((res) => res.Location),
+      imagesFiles.map(
+        (file) =>
+          fileUploader.uploadToDigitalOcean(file).then((res) => res.Location),
         deleteImagesFromDigitalOcean(existingService.images)
       )
     );
@@ -171,14 +174,22 @@ const updateservice = async ({
   });
 
   if (!updatedService) {
-    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update  Service.");
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      "Failed to update  Service."
+    );
   }
 
   return updatedService;
 };
 
-
-const removeservice = async ({ id, userId }: { id: string; userId: string }) => {
+const removeservice = async ({
+  id,
+  userId,
+}: {
+  id: string;
+  userId: string;
+}) => {
   // 1️ Check if admin
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -188,17 +199,13 @@ const removeservice = async ({ id, userId }: { id: string; userId: string }) => 
     throw new ApiError(httpStatus.FORBIDDEN, "Admin access required!");
   }
 
-  
   const existingService = await prisma.service.findUnique({ where: { id } });
   if (!existingService) {
     throw new ApiError(httpStatus.NOT_FOUND, "service not found!");
   }
 
-  
   const imagesToDelete: string[] = existingService.images ?? [];
 
-  
-  
   for (const url of imagesToDelete) {
     await deleteImageFromDigitalOcean(url);
   }
@@ -211,7 +218,6 @@ const removeservice = async ({ id, userId }: { id: string; userId: string }) => 
   return null;
 };
 
-
 // getAllCategory
 
 const getAllCategory = async (userId: string) => {
@@ -223,12 +229,10 @@ const getAllCategory = async (userId: string) => {
   });
 
   // Extract only category values and remove duplicates
-  const categories = [...new Set(result.map(item => item.category))];
+  const categories = [...new Set(result.map((item) => item.category))];
 
   return categories;
 };
-
-
 
 export const serviceListService = {
   createservice,
@@ -236,5 +240,5 @@ export const serviceListService = {
   getserviceById,
   updateservice,
   removeservice,
-  getAllCategory
+  getAllCategory,
 };

@@ -1,7 +1,7 @@
-import catchAsync from '../../../shared/catchAsync';
-import sendResponse from '../../../shared/sendResponse';
-import httpStatus from 'http-status';
-import { barsService } from './bars.service';
+import catchAsync from "../../../shared/catchAsync";
+import sendResponse from "../../../shared/sendResponse";
+import httpStatus from "http-status";
+import { barsService } from "./bars.service";
 
 const createbars = catchAsync(async (req, res) => {
   const data = req.body;
@@ -12,7 +12,7 @@ const createbars = catchAsync(async (req, res) => {
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,
-    message: 'bars created successfully!',
+    message: "bars created successfully!",
     data: result,
   });
 });
@@ -23,7 +23,7 @@ const getAllbars = catchAsync(async (req, res) => {
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'bars fetched successfully!',
+    message: "bars fetched successfully!",
     data: result,
   });
 });
@@ -33,7 +33,7 @@ const getbarsById = catchAsync(async (req, res) => {
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'bars fetched successfully!',
+    message: "bars fetched successfully!",
     data: result,
   });
 });
@@ -47,7 +47,7 @@ const updatebars = catchAsync(async (req, res) => {
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'bars updated successfully!',
+    message: "bars updated successfully!",
     data: result,
   });
 });
@@ -60,7 +60,7 @@ const deletebars = catchAsync(async (req, res) => {
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'bars deleted successfully!',
+    message: "bars deleted successfully!",
     data: result,
   });
 });

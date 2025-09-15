@@ -1,7 +1,12 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { ICreatebarsParams, IGetAllOptions, Ibars, UpdatebarsParams } from "./bars.interface";
+import {
+  ICreatebarsParams,
+  IGetAllOptions,
+  Ibars,
+  UpdatebarsParams,
+} from "./bars.interface";
 import { fileUploader } from "../../../helpars/fileUploader";
 import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
@@ -11,15 +16,14 @@ import { haversine } from "../../../helpars/haversine";
 /**
  * Create bars
  */
-const createbars = async ({
-  data,
-  userId,
-  imagesFiles,
-}: ICreatebarsParams) => {
+const createbars = async ({ data, userId, imagesFiles }: ICreatebarsParams) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized! Only Admin can create!");
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Unauthorized! Only Admin can create!"
+    );
 
   if (!imagesFiles || imagesFiles.length === 0) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Image is required.");
@@ -45,7 +49,8 @@ const createbars = async ({
  * Get all bars (with pagination + search)
  */
 const getAllbars = async (options: IGetAllOptions = {}, userId: string) => {
-  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
@@ -72,15 +77,13 @@ const getAllbars = async (options: IGetAllOptions = {}, userId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "barss not found!");
   }
 
-    
-   //  Add distance
+  //  Add distance
   const itemsWithDistance = items.map((rest) => {
     const distance = haversine(
       { lat: user.lat, lng: user.lng }, // user location
       { lat: rest.lat, lng: rest.lng } // restaurant location
     );
 
-    
     return {
       ...rest,
       distance: Number(distance.toFixed(2)), // 2 decimal এ round
@@ -156,7 +159,10 @@ const updatebars = async ({
   });
 
   if (!updated) {
-    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update bars.");
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      "Failed to update bars."
+    );
   }
 
   return updated;

@@ -6,9 +6,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import { jwtHelpers } from "../../../helpars/jwtHelpers";
 
-
 const loginUser = catchAsync(async (req: Request, res: Response) => {
-
   const result = await AuthServices.loginUser(req.body);
   res.cookie("token", result.token, { httpOnly: true });
   sendResponse(res, {
@@ -36,7 +34,6 @@ const logoutUser = catchAsync(async (req: Request, res: Response) => {
 
 // get user profile
 
-
 // change password
 const changePassword = catchAsync(async (req: Request, res: Response) => {
   const userToken = req.headers.authorization;
@@ -55,63 +52,56 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
 // forgot password
 const forgotPassword = catchAsync(async (req: Request, res: Response) => {
-
-  if(!req.body.email) {
+  if (!req.body.email) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Email is required");
   }
 
-  const result= await AuthServices.forgotPassword(req.body);
+  const result = await AuthServices.forgotPassword(req.body);
 
   sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: "Check your email!",
-      data: result
-  })
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Check your email!",
+    data: result,
+  });
 });
 
-
- // resend OTP
+// resend OTP
 const resendOtp = catchAsync(async (req: Request, res: Response) => {
-
-  const result= await AuthServices.resendOtp(req.body.email);
+  const result = await AuthServices.resendOtp(req.body.email);
 
   sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Check your email!",
+    data: result,
+  });
+});
+const verifyForgotPasswordOtp = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await AuthServices.verifyForgotPasswordOtp(req.body);
+
+    sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
       message: "Check your email!",
-      data: result
-  })
-});
-const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response) => {
-
-  const result= await AuthServices.verifyForgotPasswordOtp(req.body);
-
-  sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: "Check your email!",
-      data: result
-  })
-});
+      data: result,
+    });
+  }
+);
 
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
-
-
-
-  await AuthServices.resetPassword( req.body);
+  await AuthServices.resetPassword(req.body);
 
   sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: "Password Reset!",
-      data: null
-  })
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Password Reset!",
+    data: null,
+  });
 });
-
 
 //delete user
 const deleteUserController = catchAsync(async (req: Request, res: Response) => {
@@ -122,7 +112,7 @@ const deleteUserController = catchAsync(async (req: Request, res: Response) => {
     throw new ApiError(httpStatus.UNAUTHORIZED, "User not authenticated");
   }
 
-  const decodedToken= jwtHelpers.verifyToken(
+  const decodedToken = jwtHelpers.verifyToken(
     userToken,
     process.env.JWT_SECRET as string
   );
@@ -139,10 +129,11 @@ const deleteUserController = catchAsync(async (req: Request, res: Response) => {
     message: "User deleted successfully",
     data: result,
   });
-})
+});
 
 // send verification email
-const sendVerificationEmail = catchAsync(async (req: Request, res: Response) => {
+const sendVerificationEmail = catchAsync(
+  async (req: Request, res: Response) => {
     const userId = req.user.id;
 
     const result = await AuthServices.sendEmailVerificationOTP(userId);
@@ -152,9 +143,9 @@ const sendVerificationEmail = catchAsync(async (req: Request, res: Response) => 
       success: true,
       message: "Verification email sent successfully",
       data: result,
-    })
-})
-
+    });
+  }
+);
 
 // send verification email
 
@@ -166,9 +157,8 @@ const verifyEmail = catchAsync(async (req: Request, res: Response) => {
     success: true,
     message: "Email verified successfully",
     data: result,
-  })
-})
-
+  });
+});
 
 export const AuthController = {
   loginUser,
@@ -180,6 +170,5 @@ export const AuthController = {
   verifyForgotPasswordOtp,
   deleteUserController,
   sendVerificationEmail,
-  verifyEmail
-  
+  verifyEmail,
 };

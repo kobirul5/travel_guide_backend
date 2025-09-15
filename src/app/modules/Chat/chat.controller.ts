@@ -1,9 +1,9 @@
-import { Request, Response } from 'express';
-import catchAsync from '../../../shared/catchAsync';
-import sendResponse from '../../../shared/sendResponse';
-import httpStatus from 'http-status';
-import ApiError from '../../../errors/ApiErrors';
-import { chatServices } from './chat.service';
+import { Request, Response } from "express";
+import catchAsync from "../../../shared/catchAsync";
+import sendResponse from "../../../shared/sendResponse";
+import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
+import { chatServices } from "./chat.service";
 
 const saveChat = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
@@ -12,7 +12,7 @@ const saveChat = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Chat saved successfully',
+    message: "Chat saved successfully",
     data: result,
   });
 });
@@ -24,7 +24,7 @@ const getChats = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Chats retrieved successfully',
+    message: "Chats retrieved successfully",
     data: result,
   });
 });
@@ -36,19 +36,23 @@ const getChatById = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Chat retrieved successfully',
+    message: "Chat retrieved successfully",
     data: result,
   });
 });
 
 const updateChat = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  const result = await chatServices.updateChatInDb(user, req.params.id, req.body);
+  const result = await chatServices.updateChatInDb(
+    user,
+    req.params.id,
+    req.body
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Chat updated successfully',
+    message: "Chat updated successfully",
     data: result,
   });
 });
@@ -60,28 +64,29 @@ const deleteChat = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Chat deleted successfully',
+    message: "Chat deleted successfully",
     data: result,
   });
 });
 
 const imageUpload = catchAsync(async (req: Request, res: Response) => {
-
   if (
     !req.files ||
-    !(req.files as { [fieldname: string]: Express.Multer.File[] })['images'] ||
-    !Array.isArray((req.files as { [fieldname: string]: Express.Multer.File[] })['images'])
+    !(req.files as { [fieldname: string]: Express.Multer.File[] })["images"] ||
+    !Array.isArray(
+      (req.files as { [fieldname: string]: Express.Multer.File[] })["images"]
+    )
   ) {
     throw new TypeError('Expected an array of files in req.files["images"]');
   }
 
   const result = await chatServices.imageUpload(
-    (req.files as { [fieldname: string]: Express.Multer.File[] })['images']
+    (req.files as { [fieldname: string]: Express.Multer.File[] })["images"]
   );
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Image converted to buffer successfully!',
+    message: "Image converted to buffer successfully!",
     data: result,
   });
 });
@@ -92,7 +97,5 @@ export const chatController = {
   getChatById,
   updateChat,
   deleteChat,
-  imageUpload
+  imageUpload,
 };
-
-

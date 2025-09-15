@@ -12,7 +12,7 @@ async function startServer() {
     console.log("Server is listiening on port ", config.port);
   });
   await setupWebSocket(server);
-  await initiateSuperAdmin()
+  await initiateSuperAdmin();
 }
 
 async function main() {
