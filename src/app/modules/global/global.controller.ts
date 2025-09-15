@@ -19,20 +19,21 @@ const getAllGlobals = catchAsync(async (req, res) => {
 });
 
 
-// const getSingle = catchAsync(async (req, res) => {
-//   const  { id, type } = req.body;
-//   const result = await globalService.getSingleGlobal({id, type});
-//   sendResponse(res, {
-//     success: true,
-//     statusCode: httpStatus.OK,
-//     message: 'Global fetched successfully!',
-//     data: result,
-//   });
-// });
+const getSingle = catchAsync(async (req, res) => {
+  const  { id, type } = req.body;
+  const result = await globalService.getSingleItem({id, type});
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Global fetched successfully!',
+    data: result,
+  });
+});
 
 
 export const globalController = {
 
   getAllGlobals,
+  getSingle
  
 };

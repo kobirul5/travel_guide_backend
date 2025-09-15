@@ -104,50 +104,54 @@ const globalSearch = async (keyword: string) => {
   return merged;
 };
 
-// const getSingleItem = async ({id, type}: {id: string, type: string}) => {
+interface GetSingleItemParams {
+  id: string;
+  type: string;
+}
 
-//   if (!id || !type) {
-//     // throw ApiError(httpStatus.BAD_REQUEST, "id and type are required" );
-//   }
+const getSingleItem = async ({ id, type }: GetSingleItemParams) => {
+  if (!id || !type) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "id and type are required");
+  }
 
-//   let item;
+  let item;
 
-//   switch (type) {
-//     case "restaurant":
-//       item = await prisma.restaurants.findUnique({ where: { id } });
-//       break;
-//     case "hotel":
-//       item = await prisma.hotels.findUnique({ where: { id } });
-//       break;
-//     case "touristSpot":
-//       item = await prisma.touristSpot.findUnique({ where: { id } });
-//       break;
-//     case "sponsor":
-//       item = await prisma.sponsor.findUnique({ where: { id } });
-//       break;
-//     case "service":
-//       item = await prisma.service.findUnique({ where: { id } });
-//       break;
-//     case "fashion":
-//       item = await prisma.fashion.findUnique({ where: { id } });
-//       break;
-//     case "beache":
-//       item = await prisma.beache.findUnique({ where: { id } });
-//       break;
-//     case "bar":
-//       item = await prisma.bars.findUnique({ where: { id } });
-//       break;
-//     default:
-//       return res.status(400).json({ success: false, message: "Invalid type" });
-//   }
+  switch (type) {
+    case "restaurant":
+      item = await prisma.restaurants.findUnique({ where: { id } });
+      break;
+    case "hotel":
+      item = await prisma.hotels.findUnique({ where: { id } });
+      break;
+    case "touristSpot":
+      item = await prisma.touristSpot.findUnique({ where: { id } });
+      break;
+    case "sponsor":
+      item = await prisma.sponsor.findUnique({ where: { id } });
+      break;
+    case "service":
+      item = await prisma.service.findUnique({ where: { id } });
+      break;
+    case "fashion":
+      item = await prisma.fashion.findUnique({ where: { id } });
+      break;
+    case "beache":
+      item = await prisma.beache.findUnique({ where: { id } });
+      break;
+    case "bar":
+      item = await prisma.bars.findUnique({ where: { id } });
+      break;
+    default:
+      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid type");
+  }
 
-//   if (!item) {
-//     return res.status(404).json({ success: false, message: "Item not found" });
-//   }
+  if (!item) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Item not found");
+  }
 
-//   return res.json({ success: true, data: item });
-// };
-
+  return { success: true, data: item };
+};
 export const globalService = {
   globalSearch,
+  getSingleItem,
 };
