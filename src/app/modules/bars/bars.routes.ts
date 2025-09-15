@@ -18,11 +18,13 @@ router.post(
 
 router.get(
   '/all-bars',
+  auth(),
   barsController.getAllbars
 );
 
 router.get(
   '/details/:id',
+  auth(),
   barsController.getbarsById
 );
 

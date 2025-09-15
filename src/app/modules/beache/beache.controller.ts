@@ -19,7 +19,8 @@ const createBeache = catchAsync(async (req, res) => {
 
 const getAllBeache = catchAsync(async (req, res) => {
   const options = req.query;
-  const result = await beacheService.getAllBeache(options);
+  const userId = req.user?.id;
+  const result = await beacheService.getAllBeache(options, userId);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

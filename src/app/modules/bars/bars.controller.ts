@@ -19,7 +19,7 @@ const createbars = catchAsync(async (req, res) => {
 
 const getAllbars = catchAsync(async (req, res) => {
   const options = req.query;
-  const result = await barsService.getAllbars(options);
+  const result = await barsService.getAllbars(options, req.user?.id);
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,

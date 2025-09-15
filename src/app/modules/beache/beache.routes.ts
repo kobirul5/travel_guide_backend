@@ -18,11 +18,13 @@ router.post(
 
 router.get(
   '/all-beache',
+  auth(),
   beacheController.getAllBeache
 );
 
 router.get(
   '/details/:id',
+  auth(),
   beacheController.getBeacheById
 );
 
