@@ -1,6 +1,13 @@
+import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 
 const globalSearch = async (keyword: string) => {
+
+  if (!keyword) {
+    throw new Error("Keyword is required");
+  }
+
   const searchFilter = keyword
     ? { contains: keyword, mode: "insensitive" as const }
     : undefined;
@@ -82,7 +89,7 @@ const globalSearch = async (keyword: string) => {
       }),
     ]);
 
-  // সব data merge এবং type add করা
+  
   const merged = [
     ...restaurants.map(r => ({ ...r, type: "restaurant" })),
     ...hotels.map(h => ({ ...h, type: "hotel" })),
@@ -97,7 +104,49 @@ const globalSearch = async (keyword: string) => {
   return merged;
 };
 
+// const getSingleItem = async ({id, type}: {id: string, type: string}) => {
 
+//   if (!id || !type) {
+//     // throw ApiError(httpStatus.BAD_REQUEST, "id and type are required" );
+//   }
+
+//   let item;
+
+//   switch (type) {
+//     case "restaurant":
+//       item = await prisma.restaurants.findUnique({ where: { id } });
+//       break;
+//     case "hotel":
+//       item = await prisma.hotels.findUnique({ where: { id } });
+//       break;
+//     case "touristSpot":
+//       item = await prisma.touristSpot.findUnique({ where: { id } });
+//       break;
+//     case "sponsor":
+//       item = await prisma.sponsor.findUnique({ where: { id } });
+//       break;
+//     case "service":
+//       item = await prisma.service.findUnique({ where: { id } });
+//       break;
+//     case "fashion":
+//       item = await prisma.fashion.findUnique({ where: { id } });
+//       break;
+//     case "beache":
+//       item = await prisma.beache.findUnique({ where: { id } });
+//       break;
+//     case "bar":
+//       item = await prisma.bars.findUnique({ where: { id } });
+//       break;
+//     default:
+//       return res.status(400).json({ success: false, message: "Invalid type" });
+//   }
+
+//   if (!item) {
+//     return res.status(404).json({ success: false, message: "Item not found" });
+//   }
+
+//   return res.json({ success: true, data: item });
+// };
 
 export const globalService = {
   globalSearch,
