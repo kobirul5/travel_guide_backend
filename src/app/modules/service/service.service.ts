@@ -48,7 +48,7 @@ const createservice = async ({
   });
 
   if (!createdService) {
-    throw new ApiError(500, "Failed to create Sponsor Service.");
+    throw new ApiError(500, "Failed to create  Service.");
   }
 
   return createdService;
@@ -81,7 +81,7 @@ const getAllservices = async (options: IGetAllOptions = {}, userId: string) => {
   });
 
   if (!items || items.length === 0) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Sponsor services not found!");
+    throw new ApiError(httpStatus.NOT_FOUND, " services not found!");
   }
 
   
@@ -143,7 +143,7 @@ const updateservice = async ({
 
 
   if (!existingService) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Sponsor Service not found.");
+    throw new ApiError(httpStatus.NOT_FOUND, " Service not found.");
   }
 
   // Upload new images (if any) and merge with old images
@@ -171,7 +171,7 @@ const updateservice = async ({
   });
 
   if (!updatedService) {
-    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update Sponsor Service.");
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update  Service.");
   }
 
   return updatedService;
@@ -210,10 +210,31 @@ const removeservice = async ({ id, userId }: { id: string; userId: string }) => 
 
   return null;
 };
+
+
+// getAllCategory
+
+const getAllCategory = async (userId: string) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  const result = await prisma.service.findMany({
+    select: { category: true },
+  });
+
+  // Extract only category values and remove duplicates
+  const categories = [...new Set(result.map(item => item.category))];
+
+  return categories;
+};
+
+
+
 export const serviceListService = {
   createservice,
   getAllservices,
   getserviceById,
   updateservice,
   removeservice,
+  getAllCategory
 };

@@ -70,10 +70,24 @@ const deleteService = catchAsync(async (req, res) => {
   });
 });
 
+
+const getAllCategory = catchAsync(async (req, res) => {
+  // const options = req.query;
+  const userId = req.user?.id;
+  const result = await serviceListService.getAllCategory( userId);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Category fetched successfully!',
+    data: result,
+  });
+});
+
 export const serviceController = {
   createService,
   getAllServices,
   getServiceById,
   updateService,
-  deleteService
+  deleteService,
+  getAllCategory
 };
