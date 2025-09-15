@@ -14,13 +14,150 @@ interface IGetAllOptions {
   receiverId?: string; // specific receiver
 }
 
-const create = async ({ userId, review }: { userId: string, review: { receiverId: string, receiverType: ReviewReceiverType, rating: number, comment: string } }) => {
+// const create = async ({
+//   userId,
+//   review,
+// }: {
+//   userId: string;
+//   review: {
+//     receiverId: string;
+//     receiverType: ReviewReceiverType;
+//     rating: number;
+//     comment: string;
+//   };
+// }) => {
+//   const user = await prisma.user.findUnique({ where: { id: userId } });
+//   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
+//   if (!review.receiverId || !review.receiverType) {
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       "receiverId and receiverType are required!"
+//     );
+//   }
+
+//   // validate receiverType
+//   const validTypes = Object.values(ReviewReceiverType);
+//   if (!validTypes.includes(review.receiverType)) {
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       `receiverType must be one of: ${validTypes.join(", ")}`
+//     );
+//   }
+
+//   let receiverExists = null;
+//   switch (review.receiverType) {
+//     case "RESTAURANT":
+//       receiverExists = await prisma.restaurants.findUnique({
+//         where: { id: review.receiverId },
+//       });
+//       break;
+//     case "HOTEL":
+//       receiverExists = await prisma.hotels.findUnique({
+//         where: { id: review.receiverId },
+//       });
+//       break;
+//     case "TOURIST_SPOT":
+//       receiverExists = await prisma.touristSpot.findUnique({
+//         where: { id: review.receiverId },
+//       });
+//       break;
+//     case "SERVICE":
+//       receiverExists = await prisma.service.findUnique({
+//         where: { id: review.receiverId },
+//       });
+//       break;
+//     case "SPONSOR":
+//       receiverExists = await prisma.sponsor.findUnique({
+//         where: { id: review.receiverId },
+//       });
+//       break;
+//     default:
+//       throw new ApiError(httpStatus.FORBIDDEN, "Invalid receiverType!");
+//   }
+
+//   if (!receiverExists) {
+//     throw new ApiError(
+//       httpStatus.NOT_FOUND,
+//       `${review.receiverType} with this ID not found!`
+//     );
+//   }
+
+//   const result = await prisma.review.create({
+//     data: {
+//       senderId: userId,
+//       receiverId: review.receiverId,
+//       rating: review.rating,
+//       receiverType: review.receiverType,
+//       comment: review.comment,
+//       isApproved: false,
+//     },
+//   });
+
+//   const agg = await prisma.review.aggregate({
+//     where: {
+//       receiverId: review.receiverId,
+//       receiverType: review.receiverType,
+//       // isApproved: true, // approved review
+//     },
+//     _avg: {
+//       rating: true,
+//     },
+//   });
+
+//   const newAverage = agg._avg.rating || 0;
+
+//   // 3. Update averageRating in correct table
+//   switch (review.receiverType) {
+//     case "RESTAURANT":
+//       await prisma.restaurants.update({
+//         where: { id: review.receiverId },
+//         data: { averageRating: newAverage },
+//       });
+//       break;
+//     case "HOTEL":
+//       await prisma.hotels.update({
+//         where: { id: review.receiverId },
+//         data: { averageRating: newAverage },
+//       });
+//       break;
+//     case "TOURIST_SPOT":
+//       await prisma.touristSpot.update({
+//         where: { id: review.receiverId },
+//         data: { averageRating: newAverage },
+//       });
+//       break;
+//     case "SERVICE":
+//       await prisma.service.update({
+//         where: { id: review.receiverId },
+//         data: { averageRating: newAverage },
+//       });
+//       break;
+//   }
+
+//   return result;
+// };
+
+const create = async ({
+  userId,
+  review,
+}: {
+  userId: string;
+  review: {
+    receiverId: string;
+    receiverType: ReviewReceiverType;
+    rating: number;
+    comment: string;
+  };
+}) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) throw new ApiError(httpStatus.NOT_FOUND, 'User not found!');
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
   if (!review.receiverId || !review.receiverType) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "receiverId and receiverType are required!");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "receiverId and receiverType are required!"
+    );
   }
 
   // validate receiverType
@@ -32,58 +169,70 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
     );
   }
 
-
+  // check if receiver exists
   let receiverExists = null;
   switch (review.receiverType) {
     case "RESTAURANT":
-      receiverExists = await prisma.restaurants.findUnique({ where: { id: review.receiverId } });
+      receiverExists = await prisma.restaurants.findUnique({
+        where: { id: review.receiverId },
+      });
       break;
     case "HOTEL":
-      receiverExists = await prisma.hotels.findUnique({ where: { id: review.receiverId } });
+      receiverExists = await prisma.hotels.findUnique({
+        where: { id: review.receiverId },
+      });
       break;
     case "TOURIST_SPOT":
-      receiverExists = await prisma.touristSpot.findUnique({ where: { id: review.receiverId } });
+      receiverExists = await prisma.touristSpot.findUnique({
+        where: { id: review.receiverId },
+      });
       break;
     case "SERVICE":
-      receiverExists = await prisma.service.findUnique({ where: { id: review.receiverId } });
+      receiverExists = await prisma.service.findUnique({
+        where: { id: review.receiverId },
+      });
       break;
     case "SPONSOR":
-      receiverExists = await prisma.sponsor.findUnique({ where: { id: review.receiverId } });
+      receiverExists = await prisma.sponsor.findUnique({
+        where: { id: review.receiverId },
+      });
       break;
-    default:
-      throw new ApiError(httpStatus.FORBIDDEN, "Invalid receiverType!");
   }
 
   if (!receiverExists) {
-    throw new ApiError(httpStatus.NOT_FOUND, `${review.receiverType} with this ID not found!`);
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      `${review.receiverType} with this ID not found!`
+    );
   }
 
+  // create review
   const result = await prisma.review.create({
     data: {
       senderId: userId,
       receiverId: review.receiverId,
-      rating: review.rating,
       receiverType: review.receiverType,
+      rating: review.rating,
       comment: review.comment,
       isApproved: false,
-    }
+    },
   });
 
-
+  // calculate new average rating
   const agg = await prisma.review.aggregate({
     where: {
       receiverId: review.receiverId,
       receiverType: review.receiverType,
-      // isApproved: true, // approved review 
+      // isApproved: true, // only approved reviews
     },
     _avg: {
       rating: true,
     },
   });
 
-  const newAverage = agg._avg.rating || 0;
+  const newAverage = agg._avg.rating ? Number(agg._avg.rating.toFixed(2)) : 0;
 
-  // 3. Update averageRating in correct table
+  // update receiver's averageRating
   switch (review.receiverType) {
     case "RESTAURANT":
       await prisma.restaurants.update({
@@ -109,28 +258,30 @@ const create = async ({ userId, review }: { userId: string, review: { receiverId
         data: { averageRating: newAverage },
       });
       break;
+    case "SPONSOR":
+      await prisma.sponsor.update({
+        where: { id: review.receiverId },
+        data: { averageRating: newAverage },
+      });
+      break;
   }
 
-
-
-  return result
+  return result;
 };
 
-const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
 
+
+const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
-
   const { skip, limit, sortBy, sortOrder, page } =
     paginationHelper.calculatePagination(options);
-
 
   const filter: Prisma.ReviewWhereInput = {
     ...(options.receiverType && { receiverType: options.receiverType }),
     ...(options.receiverId && { receiverId: options.receiverId }),
   };
-
 
   const reviews = await prisma.review.findMany({
     where: filter,
@@ -149,11 +300,9 @@ const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
     },
   });
 
-
   if (!reviews || reviews.length === 0) {
     throw new ApiError(httpStatus.NOT_FOUND, "Reviews not found!");
   }
-
 
   const reviewsWithReceiver = await Promise.all(
     reviews.map(async (r) => {
@@ -165,8 +314,8 @@ const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
             select: {
               id: true,
               name: true,
-              productImage: true
-            }
+              productImage: true,
+            },
           });
           break;
         case "HOTEL":
@@ -175,8 +324,8 @@ const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
             select: {
               id: true,
               name: true,
-              hotelImage: true
-            }
+              hotelImage: true,
+            },
           });
           break;
         case "TOURIST_SPOT":
@@ -185,8 +334,8 @@ const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
             select: {
               id: true,
               name: true,
-              images: true
-            }
+              images: true,
+            },
           });
           break;
         case "SERVICE":
@@ -195,8 +344,8 @@ const getAllReviews = async (userId: string, options: IGetAllOptions = {}) => {
             select: {
               id: true,
               serviceName: true,
-              images: true
-            }
+              images: true,
+            },
           });
           break;
       }
@@ -246,16 +395,59 @@ const getSingleReview = async (userId: string, reviewId: string) => {
   let receiver = null;
   switch (review.receiverType) {
     case "RESTAURANT":
-      receiver = await prisma.restaurants.findUnique({ where: { id: review.receiverId } });
+      receiver = await prisma.restaurants.findUnique({
+        where: { id: review.receiverId },
+        select: {
+          id: true,
+          name: true,
+          productImage: true,
+          averageRating: true
+        }
+      });
       break;
     case "HOTEL":
-      receiver = await prisma.hotels.findUnique({ where: { id: review.receiverId } });
+      receiver = await prisma.hotels.findUnique({
+        where: { id: review.receiverId },
+        select: {
+          id: true,
+          name: true,
+          hotelImage: true,
+          averageRating: true
+        }
+      });
       break;
     case "TOURIST_SPOT":
-      receiver = await prisma.touristSpot.findUnique({ where: { id: review.receiverId } });
+      receiver = await prisma.touristSpot.findUnique({
+        where: { id: review.receiverId },
+        select: {
+          id: true,
+          name: true,
+          images: true,
+          averageRating: true
+        }
+      });
       break;
     case "SERVICE":
-      receiver = await prisma.service.findUnique({ where: { id: review.receiverId } });
+      receiver = await prisma.service.findUnique({
+        where: { id: review.receiverId },
+        select: {
+          id: true,
+          serviceName: true,
+          images: true,
+          averageRating: true
+        }
+      });
+      break;
+    case "SPONSOR":
+      receiver = await prisma.sponsor.findUnique({
+        where: { id: review.receiverId },
+        select: {
+          id: true,
+          sponsorName: true,
+          images: true,
+          averageRating: true
+        }
+      });
       break;
     default:
       throw new ApiError(httpStatus.BAD_REQUEST, "Invalid receiver type!");
@@ -275,15 +467,12 @@ const getSingleReview = async (userId: string, reviewId: string) => {
   };
 };
 
-
 const approveReview = async (id: string) => {
-
   const review = await prisma.review.findUnique({ where: { id } });
 
   if (!review) {
     throw new Error("Review not found!");
   }
-
 
   const result = await prisma.review.update({
     where: { id },
@@ -293,16 +482,16 @@ const approveReview = async (id: string) => {
   });
 
   return result;
-
 };
-
 
 const remove = async (id: string) => {
   return await prisma.review.delete({ where: { id } });
 };
 
-
-const getReviewsForReceiverType = async (options: IGetAllOptions = {}, reviewerType: string) => {
+const getReviewsForReceiverType = async (
+  options: IGetAllOptions = {},
+  reviewerType: string
+) => {
   const { skip, limit, sortBy, sortOrder, page } =
     paginationHelper.calculatePagination(options);
 
@@ -324,11 +513,11 @@ const getReviewsForReceiverType = async (options: IGetAllOptions = {}, reviewerT
       receiverType = ReviewReceiverType.SPONSOR;
       break;
     default:
-      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid receiver type! type must be one of: 'restaurant', 'hotel', 'tourist-spot', 'service'");
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Invalid receiver type! type must be one of: 'restaurant', 'hotel', 'tourist-spot', 'service'"
+      );
   }
-
-
-
 
   const filter: Prisma.ReviewWhereInput = {
     receiverType: receiverType,
@@ -378,12 +567,11 @@ const getReviewsForReceiverType = async (options: IGetAllOptions = {}, reviewerT
   };
 };
 
-
 export const reviewService = {
   create,
   getAllReviews,
   getSingleReview,
   approveReview,
   remove,
-  getReviewsForReceiverType
+  getReviewsForReceiverType,
 };
