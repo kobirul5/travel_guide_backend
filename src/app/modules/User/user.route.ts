@@ -28,6 +28,13 @@ router.patch(
   fileUploader.uploadSingle,
   userController.updateProfileController
 );
+router.patch(
+  "/profile-picture",
+  auth(),
+  // validateRequest(UserValidation.updateUserSchema),
+  fileUploader.uploadSingle,
+  userController.updateProfilePicture
+);
 
 
 router.get(

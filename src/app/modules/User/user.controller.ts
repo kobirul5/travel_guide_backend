@@ -67,6 +67,22 @@ const updateProfileController = catchAsync(async (req: Request, res: Response) =
 });
 
 
+const updateProfilePicture = catchAsync(async (req: Request, res: Response) => {
+
+  const userId = req.user.id;
+  const file = req.file;
+
+
+  const user = await userService.updateProfilePicture(userId, file);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User profile updated successfully",
+    data: user,
+  });
+});
+
+
 // all user controller
 const getAllUsers = catchAsync(async (req: Request, res: Response) => {
   
@@ -105,5 +121,5 @@ export const userController = {
   updateProfileController,
   getAllUsers,
   deleteUserController,
-
+updateProfilePicture
 };

@@ -10,6 +10,7 @@ import { Secret } from "jsonwebtoken";
 import { IGetAllOptions } from "../touristSpots/touristSpots.interface";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
+import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
 
 const createUserIntoDb = async (userData: IUser) => {
@@ -113,6 +114,53 @@ const updateUserProfile = async (userId: string, updateData: Partial<IUser>, fil
   return updatedUser;
 };
 
+// update user profile picture
+const updateProfilePicture = async (userId: string, file?: Express.Multer.File) => {
+  // Check if user exists
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+
+let  uploadedImageUrl
+
+  // If file exists, upload and set profileImage url
+  if (file) {
+    const uploadedUrl = await fileUploader.uploadToDigitalOcean(file);
+    uploadedImageUrl = uploadedUrl.Location;
+  }
+
+  const findUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+  if (!findUser) {
+    throw new ApiError(404, "User not found");
+  }
+
+  // Update user profile with only provided fields
+  const updatedUser = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      profileImage: uploadedImageUrl,
+      updatedAt: new Date(),
+    },
+    
+  });
+
+  if (!updatedUser) {
+    throw new ApiError(404, "Profile picture not updated");
+  }
+
+
+  await deleteImageFromDigitalOcean(findUser.profileImage!);
+
+
+  return updatedUser;
+};
+
 
 
 
@@ -192,5 +240,6 @@ export const userService = {
   getMyProfile,
   updateUserProfile,
   getAllUsers,
-  deleteUser
+  deleteUser,
+  updateProfilePicture
 };
