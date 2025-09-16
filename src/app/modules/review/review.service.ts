@@ -564,6 +564,59 @@ const getReviewsForReceiverType = async (
     data: reviews,
   };
 };
+const getReviewsTopiceId = async (
+  options: IGetAllOptions = {},
+  reviewerId: string
+) => {
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
+
+
+;
+
+  const allowedSortFields = [
+    "id",
+    "senderId",
+    "receiverId",
+    "receiverType",
+    "rating",
+    "comment",
+    "isApproved",
+    "createdAt",
+    "updatedAt",
+  ];
+
+  const sortField = allowedSortFields.includes(sortBy) ? sortBy : "createdAt";
+
+  const reviews = await prisma.review.findMany({
+    where: { receiverId: reviewerId },
+    skip,
+    take: limit,
+    orderBy: { [sortField]: sortOrder || "desc" },
+    include: {
+      sender: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          profileImage: true,
+        },
+      },
+    },
+  });
+
+  const total = await prisma.review.count({ where: { receiverId: reviewerId } });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: reviews,
+  };
+};
 
 export const reviewService = {
   create,
@@ -572,4 +625,5 @@ export const reviewService = {
   approveReview,
   remove,
   getReviewsForReceiverType,
+  getReviewsTopiceId
 };
