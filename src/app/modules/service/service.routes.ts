@@ -16,6 +16,7 @@ router.post(
   serviceController.createService
 );
 router.get("/all-services", auth(), serviceController.getAllServices);
+router.get("/services-by-category/:type", auth(), serviceController.getServciesByCategory)
 router.get("/all-category", auth(), serviceController.getAllCategory);
 router.get("/details/:id", auth(), serviceController.getServiceById);
 router.patch(

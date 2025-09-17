@@ -35,6 +35,22 @@ const getAllServices = catchAsync(async (req, res) => {
     data: result,
   });
 });
+const getServciesByCategory = catchAsync(async (req, res) => {
+  const options = req.query;
+  const userId = req.user?.id;
+  const categoryType = req.params.type;
+  const result = await serviceListService.getServciesByCategory(
+    options as any,
+    userId,
+    categoryType
+  );
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "services fetched successfully!",
+    data: result,
+  });
+});
 
 const getServiceById = catchAsync(async (req, res) => {
   const result = await serviceListService.getserviceById(req.params.id);
@@ -96,4 +112,5 @@ export const serviceController = {
   updateService,
   deleteService,
   getAllCategory,
+  getServciesByCategory
 };

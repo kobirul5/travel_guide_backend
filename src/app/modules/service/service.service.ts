@@ -33,6 +33,11 @@ const createservice = async ({
     throw new ApiError(400, "Data is required.");
   }
 
+  // category
+  if (data.category !== "Transport" && data.category !== "Hospital" && data.category !== "Photography") {
+    throw new ApiError(400, "Category is required. Category must be Transport, Hospital or Photography.");
+  }
+
   let uploadedImages: string[] = [];
   if (imagesFiles && imagesFiles.length > 0) {
     uploadedImages = await Promise.all(
@@ -117,6 +122,73 @@ const getAllservices = async (options: IGetAllOptions = {}, userId: string) => {
     data: itemsWithDistance,
   };
 };
+const getServciesByCategory = async (options: IGetAllOptions = {}, userId: string, categoryType: string) => {
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  
+  // category
+  if (categoryType !== "Transport" && categoryType !== "Hospital" && categoryType !== "Photography") {
+    throw new ApiError(400, "Category must be Transport, Hospital or Photography.");
+  }
+
+
+  // Search filter
+  const searchFilter: Prisma.ServiceWhereInput = options.search
+    ? {
+        OR: [
+          { serviceName: { contains: options.search, mode: "insensitive" } },
+          { category: { contains: options.search, mode: "insensitive" } },
+          { address: { contains: options.search, mode: "insensitive" } },
+          { phone: { contains: options.search, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+  // Fetch data
+  const items = await prisma.service.findMany({
+    where: { ...searchFilter, category: categoryType },
+    skip,
+    take: limit,
+    orderBy: sortBy ? { [sortBy]: sortOrder } : { createdAt: "desc" },
+  });
+
+  if (!items || items.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, " services not found!");
+  }
+
+  //  Add distance
+  const itemsWithDistance = items.map((rest) => {
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng }, // user location
+      { lat: rest.lat, lng: rest.lng } // restaurant location
+    );
+
+    return {
+      ...rest,
+      distance: Number(distance.toFixed(2)), // 2 decimal এ round
+    };
+  });
+
+  // Total count for pagination
+  const total = await prisma.service.count({ where: { ...searchFilter, category: categoryType } });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+    data: itemsWithDistance,
+  };
+};
+
+
+
 
 const getserviceById = async (id: string) => {
   if (!id) {
@@ -241,4 +313,5 @@ export const serviceListService = {
   updateservice,
   removeservice,
   getAllCategory,
+  getServciesByCategory
 };
