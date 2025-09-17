@@ -8,44 +8,45 @@ export const objectId = z
 /** Room Schemas */
 const roomCreateSchema = z.object({
   roomName: z.string().min(1, "roomName is required"),
-  beds: z.number().int().nonnegative({ message: "beds must be >= 0" }),
+  beds: z.coerce.number().int().nonnegative({ message: "beds must be >= 0" }),
   washrooms: z
-    .number()
+    .coerce.number()
     .int()
     .nonnegative({ message: "washrooms must be >= 0" }),
-  pariking: z.boolean().optional(), // defaults handled in service/DB
-  gym: z.boolean().optional(),
+  pariking: z.coerce.boolean().optional(),
+  gym: z.coerce.boolean().optional(),
   type: z.string().optional(),
-  swimmingPool: z.boolean().optional(),
-  wifi: z.boolean().optional(),
-  ac: z.boolean().optional(),
-  breakfast: z.boolean().optional(),
-  price: z.number().positive({ message: "price must be > 0" }).optional(),
-  roomPictures: z.array(z.string().url()).optional(), // [] by default in model
+  swimmingPool: z.coerce.boolean().optional(),
+  wifi: z.coerce.boolean().optional(),
+  ac: z.coerce.boolean().optional(),
+  breakfast: z.coerce.boolean().optional(),
+  price: z.coerce.number().positive({ message: "price must be > 0" }).optional(),
+  roomPictures: z
+    .union([
+      z.array(z.string().url()),
+      z
+        .string()
+        .transform((val) => {
+          try {
+            return JSON.parse(val); // যদি stringified array আসে
+          } catch {
+            return [val]; // একটাই string হলে array বানিয়ে দিবে
+          }
+        }),
+    ])
+    .optional(),
 });
 
-const roomUpdateSchema = z.object({
-  roomName: z.string().min(1).optional(),
-  beds: z.number().int().nonnegative().optional(),
-  washrooms: z.number().int().nonnegative().optional(),
-  pariking: z.boolean().optional(),
-  gym: z.boolean().optional(),
-  type: z.string().optional(),
-  swimmingPool: z.boolean().optional(),
-  wifi: z.boolean().optional(),
-  ac: z.boolean().optional(),
-  breakfast: z.boolean().optional(),
-  price: z.number().positive().optional(),
-  roomPictures: z.array(z.string().url()).optional(),
-  hotelId: objectId.optional(), // allow moving a room to a different hotel if needed
+const roomUpdateSchema = roomCreateSchema.partial().extend({
+  hotelId: objectId.optional(),
 });
 
 /** Hotel Schemas */
 const createSchema = z.object({
   name: z.string().min(1, { message: "Hotel name is required!" }),
   address: z.string().min(1, { message: "Hotel address is required!" }),
-  lat: z.number({ invalid_type_error: "Lat must be a number!" }),
-  lng: z.number({ invalid_type_error: "Lng must be a number!" }),
+  lat: z.coerce.number({ invalid_type_error: "Lat must be a number!" }),
+  lng: z.coerce.number({ invalid_type_error: "Lng must be a number!" }),
   whatsapp: z.string().min(1, { message: "Whatsapp number is required!" }),
   phone: z.string().min(1, { message: "Phone number is required!" }),
   instagram: z.string().min(1, { message: "Instagram username is required!" }),
@@ -59,14 +60,13 @@ const createSchema = z.object({
 const updateSchema = z.object({
   name: z.string().optional(),
   address: z.string().optional(),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
+  lat: z.coerce.number().optional(),
+  lng: z.coerce.number().optional(),
   whatsapp: z.string().optional(),
   phone: z.string().optional(),
   instagram: z.string().optional(),
   description: z.string().optional(),
   hotelImage: z.string().url().optional(),
-  // If you allow bulk upserts in update, you can accept creates here too.
   rooms: z.array(roomCreateSchema).optional(),
 });
 
@@ -74,8 +74,8 @@ const updateSchema = z.object({
 const paramsWithId = z.object({ id: objectId });
 
 const listQuery = z.object({
-  page: z.string().regex(/^\d+$/).transform(Number).optional(),
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  page: z.coerce.number().optional(),
+  limit: z.coerce.number().optional(),
   search: z.string().optional(),
 });
 
