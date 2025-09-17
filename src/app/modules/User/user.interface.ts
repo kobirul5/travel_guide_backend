@@ -5,4 +5,6 @@ export interface IUser {
   country: string;
   password: string;
   profileImage?: string;
+  lat: number;
+  lng: number;
 }

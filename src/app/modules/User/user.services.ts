@@ -14,7 +14,7 @@ import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
 
 const createUserIntoDb = async (userData: IUser) => {
-  const {fullName, email, password, phoneNumber, country} = userData;
+  const {fullName, email, password, phoneNumber, country, lat, lng} = userData;
 
   if (!userData.email || !userData.password  ) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Missing required fields");
@@ -42,7 +42,9 @@ const createUserIntoDb = async (userData: IUser) => {
       email,
       password: hashedPassword,
       phoneNumber,
-      country
+      country,
+      lat,
+      lng,
     },
   });
 
