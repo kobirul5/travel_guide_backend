@@ -124,10 +124,16 @@ const getSingleItem = async ({ id, type }: GetSingleItemParams) => {
 
   switch (type) {
     case "restaurant":
-      item = await prisma.restaurants.findUnique({ where: { id } });
+      item = await prisma.restaurants.findUnique({
+        where: { id },
+        include: { menus: true },
+      });
       break;
     case "hotel":
-      item = await prisma.hotels.findUnique({ where: { id } });
+      item = await prisma.hotels.findUnique({
+        where: { id },
+        include: { rooms: true },
+      });
       break;
     case "touristSpot":
       item = await prisma.touristSpot.findUnique({ where: { id } });

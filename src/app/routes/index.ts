@@ -13,6 +13,7 @@ import { beacheRoutes } from "../modules/beache/beache.routes";
 import { barsRoutes } from "../modules/bars/bars.routes";
 import { dashboardRoutes } from "../modules/dashboard/dashboard.routes";
 import { globalRoutes } from "../modules/global/global.routes";
+import { articleRoutes } from "../modules/article/article.routes";
 
 
 const router = express.Router();
@@ -73,6 +74,10 @@ const moduleRoutes = [
   {
     path: "/global",
     route: globalRoutes
+  },
+  {
+    path: "/article",
+    route: articleRoutes
   }
 ];
 
