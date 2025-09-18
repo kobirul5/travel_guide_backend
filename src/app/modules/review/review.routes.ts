@@ -25,7 +25,7 @@ router.get(
     reviewController.getRestaurantsReviews
 )
 router.get(
-    '/rewiew/:reviewerId',
+    '/review/:reviewerId',
     auth(),
     reviewController.getRestaurantsReviewsTopicId
 )
