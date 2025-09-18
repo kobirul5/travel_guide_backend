@@ -16,11 +16,7 @@ import { haversine } from "../../../helpars/haversine";
 /**
  * Create Beache
  */
-const createBeache = async ({
-  data,
-  userId,
-  imagesFiles,
-}: ICreateBeacheParams) => {
+const createBeache = async ({ data, userId, imagesFiles }: any) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
@@ -36,8 +32,11 @@ const createBeache = async ({
   // ✅ Only take first image
   const uploaded = await fileUploader.uploadToDigitalOcean(imagesFiles[0]);
 
-  const dataToSave: IBeache = {
+  const dataToSave: any = {
     ...data,
+    averageRating: data.averageRating
+      ? parseFloat(data.averageRating as unknown as string)
+      : 0,
     lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
     lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
     images: uploaded.Location, // single string
@@ -131,11 +130,7 @@ const getBeacheById = async (id: string) => {
 /**
  * Update Beache
  */
-const updateBeache = async ({
-  id,
-  parsedData,
-  imagesFiles,
-}: UpdateBeacheParams) => {
+const updateBeache = async ({ id, parsedData, imagesFiles }: any) => {
   const existing = await prisma.beache.findUnique({ where: { id } });
   if (!existing) {
     throw new ApiError(httpStatus.NOT_FOUND, "Beache not found.");
@@ -154,8 +149,11 @@ const updateBeache = async ({
     finalImage = uploaded.Location;
   }
 
-  const dataToUpdate: Partial<IBeache> = {
+  const dataToUpdate: any = {
     ...parsedData,
+    averageRating: parsedData.averageRating
+      ? parseFloat(parsedData.averageRating as unknown as string)
+      : existing.averageRating,
     lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
     lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     images: finalImage,
