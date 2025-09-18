@@ -23,7 +23,7 @@ router.patch(
   "/update/:id",
   auth(UserRole.ADMIN),
   fileUploader.uploadSingle,
-  validateRequest(articleValidation.updateSchema),
+  // validateRequest(articleValidation.updateSchema),
   articleController.updateArticle
 );
 

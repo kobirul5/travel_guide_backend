@@ -2,7 +2,9 @@ export interface ISponsor {
   id?: string;                  
   sponsorName: string;          
   category: string;            
-  address: string;              
+  address: string; 
+  lat:string;
+  lng:string;             
   phone: string;              
   facilities: string[];         
   images?: string[];            

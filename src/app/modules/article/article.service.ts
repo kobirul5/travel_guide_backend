@@ -32,6 +32,8 @@ const createArticle = async ({
 
   const dataToSave: IArticle = {
     ...data,
+    lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
+    lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
     image: imageUrl, // single string
   };
 
@@ -121,6 +123,8 @@ const updateArticle = async ({
 
   const dataToUpdate: Partial<IArticle> = {
     ...parsedData,
+    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
+    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     image: imageUrl || existing.image,
   };
 

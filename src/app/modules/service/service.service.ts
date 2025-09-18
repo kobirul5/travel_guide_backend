@@ -20,7 +20,7 @@ const createservice = async ({
   data,
   userId,
   imagesFiles,
-}: ICreateserviceParams) => {
+}: any) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
@@ -41,15 +41,17 @@ const createservice = async ({
   let uploadedImages: string[] = [];
   if (imagesFiles && imagesFiles.length > 0) {
     uploadedImages = await Promise.all(
-      imagesFiles.map((file) =>
+      imagesFiles.map((file:any) =>
         fileUploader.uploadToDigitalOcean(file).then((res) => res.Location)
       )
     );
   }
 
   // Combine parsed data with uploaded images
-  const dataToSave: Iservice = {
+  const dataToSave= {
     ...data,
+    lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
+    lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
     images: uploadedImages as string[],
   };
 
@@ -210,7 +212,7 @@ const updateservice = async ({
   id,
   parsedData,
   imagesFiles,
-}: UpdateserviceParams) => {
+}: any) => {
   // Find existing record
   const existingService = await prisma.service.findUnique({
     where: { id },
@@ -225,7 +227,7 @@ const updateservice = async ({
   if (imagesFiles && imagesFiles.length > 0) {
     const uploadedImages = await Promise.all(
       imagesFiles.map(
-        (file) =>
+        (file:any) =>
           fileUploader.uploadToDigitalOcean(file).then((res) => res.Location),
         deleteImagesFromDigitalOcean(existingService.images)
       )
@@ -234,8 +236,10 @@ const updateservice = async ({
   }
 
   // Prepare data to update
-  const dataToUpdate: Partial<Iservice> = {
+  const dataToUpdate = {
     ...parsedData,
+    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
+    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     images: finalImages,
   };
 

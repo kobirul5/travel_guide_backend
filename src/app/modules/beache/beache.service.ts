@@ -38,6 +38,8 @@ const createBeache = async ({
 
   const dataToSave: IBeache = {
     ...data,
+    lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
+    lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
     images: uploaded.Location, // single string
   };
 
@@ -154,6 +156,8 @@ const updateBeache = async ({
 
   const dataToUpdate: Partial<IBeache> = {
     ...parsedData,
+    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
+    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     images: finalImage,
   };
 

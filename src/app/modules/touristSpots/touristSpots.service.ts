@@ -40,6 +40,8 @@ import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
 
   const dataToSave: ITouristSpot = {
     ...parsedData,
+    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
+    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     images: uploadedImages, 
     videoLink: uploadedVideo, 
     entryFee: parsedData.entryFee ?? 0,  
@@ -131,7 +133,7 @@ const updateTouristSpot = async ({
   parsedData,
   imagesFiles,
   videoFile,
-}: UpdateTouristSpotParams) => {
+}: any) => {
  
   const existingSpot = await prisma.touristSpot.findUnique({
     where: { id },
@@ -145,7 +147,7 @@ const updateTouristSpot = async ({
   let finalImages = existingSpot.images ?? [];
   if (imagesFiles && imagesFiles.length > 0) {
     const uploadedImages = await Promise.all(
-      imagesFiles.map((file) =>
+      imagesFiles.map((file:any) =>
         fileUploader.uploadToDigitalOcean(file).then((res) => res.Location)
       )
     );
@@ -162,8 +164,10 @@ const updateTouristSpot = async ({
   }
 
   // Prepare data to update
-  const dataToUpdate: Partial<ITouristSpot> = {
+  const dataToUpdate = {
     ...parsedData,
+    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
+    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     images: finalImages,
     videoLink: finalVideo,
     entryFee: parsedData.entryFee ?? existingSpot.entryFee ?? 0,
