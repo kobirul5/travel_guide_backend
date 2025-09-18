@@ -20,7 +20,7 @@ const createfashion = async ({
   data,
   userId,
   imagesFiles,
-}: ICreatefashionParams) => {
+}:any) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
@@ -36,8 +36,9 @@ const createfashion = async ({
   // ✅ Only take first image
   const uploaded = await fileUploader.uploadToDigitalOcean(imagesFiles[0]);
 
-  const dataToSave: Ifashion = {
+  const dataToSave:any = {
     ...data,
+      averageRating: data.averageRating ? parseFloat(data.averageRating as unknown as string) : 0,
     lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
     lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
     images: uploaded.Location, // single string
@@ -135,7 +136,7 @@ const updatefashion = async ({
   id,
   parsedData,
   imagesFiles,
-}: UpdatefashionParams) => {
+}: any) => {
   const existing = await prisma.fashion.findUnique({ where: { id } });
   if (!existing) {
     throw new ApiError(httpStatus.NOT_FOUND, "Fashion not found.");
@@ -154,8 +155,9 @@ const updatefashion = async ({
     finalImage = uploaded.Location;
   }
 
-  const dataToUpdate: Partial<Ifashion> = {
+  const dataToUpdate:any = {
     ...parsedData,
+     averageRating: parsedData.averageRating ? parseFloat(parsedData.averageRating as unknown as string) : existing.averageRating,
     lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
     lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
     images: finalImage,

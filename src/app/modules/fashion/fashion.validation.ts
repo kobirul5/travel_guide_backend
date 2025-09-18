@@ -3,7 +3,7 @@ import { z } from "zod";
 const createSchema = z.object({
   fashionName: z.string().min(1, "fashion name is required!"),
   category: z.string().optional(),
-  averageRating: z.number().optional(),
+  averageRating: z.string().optional(),
   address: z.string().min(1, "Address is required!"),
   lat: z.string({ invalid_type_error: "Lat must be a string!" }),
   lng: z.string({ invalid_type_error: "Lng must be a string!" }),
@@ -14,6 +14,7 @@ const createSchema = z.object({
 const updateSchema = z.object({
   fashionName: z.string().optional(),
   category: z.string().optional(),
+  averageRating: z.string().optional(),
   address: z.string().optional(),
   lat: z.string().optional(),
   lng: z.string().optional(),

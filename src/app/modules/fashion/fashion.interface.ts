@@ -1,7 +1,8 @@
 export interface Ifashion {
   id?: string;                  
   fashionName: string;          
-  category: string;            
+  category: string;
+  avarageRating: number;            
   address: string;  
   lat: number;
   lng: number;            
