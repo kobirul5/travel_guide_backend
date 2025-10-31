@@ -305,33 +305,60 @@ const deleteUser = async (userId: string) => {
 }
 
 // sent oto for email verification
+// const sendEmailVerificationOTP = async (userId: string) => {
+//   // Find the user
+//   const user = await prisma.user.findFirstOrThrow({
+//     where: { id: userId },
+//   });
+
+//   if (!user) {
+//     throw new ApiError(httpStatus.NOT_FOUND, "This user is not found!");
+//   }
+
+//   // Generate OTP
+//   const otp = Number(crypto.randomInt(1000, 9999));
+//   const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+//   // HTML email template
+//   const html = emailVerificationTemplate(otp)
+//   // Send email
+//   await emailSender(user.email, html, 'Email Verification OTP');
+
+//   // Save OTP in database
+//   await prisma.user.update({
+//     where: { id: user.id },
+//     data: { otp, otpExpiresAt: otpExpires },
+//   });
+
+//   return { message: 'Verification OTP sent successfully', otp };
+// };
+
 const sendEmailVerificationOTP = async (userId: string) => {
-  // Find the user
-  const user = await prisma.user.findFirstOrThrow({
-    where: { id: userId },
-  });
+  try {
+    const user = await prisma.user.findFirst({ where: { id: userId } });
+    if (!user) throw new ApiError(httpStatus.NOT_FOUND, "This user is not found!");
 
-  if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, "This user is not found!");
+    const otp = Number(crypto.randomInt(1000, 9999));
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+
+    // Save OTP immediately
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { otp, otpExpiresAt: otpExpires },
+    });
+
+    // Send email in background (non-blocking)
+    const html = emailVerificationTemplate(otp);
+    emailSender(user.email, html, "Email Verification OTP")
+      .catch((err) => console.error("Email send failed:", err));
+
+    return { message: "Verification OTP generated successfully" };
+  } catch (error) {
+    console.error("Error sending verification OTP:", error);
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to send verification OTP");
   }
-
-  // Generate OTP
-  const otp = Number(crypto.randomInt(1000, 9999));
-  const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-  // HTML email template
-  const html = emailVerificationTemplate(otp)
-  // Send email
-  await emailSender(user.email, html, 'Email Verification OTP');
-
-  // Save OTP in database
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { otp, otpExpiresAt: otpExpires },
-  });
-
-  return { message: 'Verification OTP sent successfully', otp };
 };
+
 
 const verifyEmailService = async (payload: { email: string; otp: number }) => {
 const user = await prisma.user.findUnique({
