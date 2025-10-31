@@ -25,9 +25,7 @@ export const emailSender = async (
       subject,
       html,
     });
-
-    console.log(transporter);
-    console.log(info);
+    return info;
   } catch (error) {
     throw new Error("Failed to send email. Please try again later.");
   }
