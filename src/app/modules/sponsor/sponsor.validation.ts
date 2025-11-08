@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const createSchema = z.object({
   sponsorName: z.string().min(1, "Sponsor name is required!"),
+  websiteLink: z.string().min(1, "Website link is required!"),
   category: z.string().min(1, "Category is required!"),
   logo: z.string().min(1, "Logo is required!"),
   address: z.string().min(1, "Address is required!"),
@@ -14,6 +15,7 @@ const createSchema = z.object({
 const updateSchema = z.object({
   sponsorName: z.string().optional(),
   category: z.string().optional(),
+  websiteLink: z.string().optional(),
   logo: z.string().optional(),
   address: z.string().optional(),
   lat: z.string().optional(),

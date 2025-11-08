@@ -12,6 +12,9 @@ model User {
   fullName         String?    @default("")
   email            String     @unique
   phoneNumber      String?    @default("")
+  whatsappNumber   String?    @default("")
+  facebookLink     String?    @default("")
+  instagramLink    String?    @default("")
   password         String
   gender           String?    @default("")
   country          String?    @default("")
@@ -170,11 +173,25 @@ model Sponsor {
   logo          String   @default("")
   category      String   @default("")
   address       String   @default("")
+  websiteLink   String   @default("")
   lat           Float    @default(0) // Latitude as number
   lng           Float    @default(0) // Longitude as number
   phone         String   @default("")
   averageRating Float    @default(0)
   facilities    String[] // array of facility descriptions
+  images        String[] // array of image URLs
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+model Advertisement {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  advertisementName   String   @default("")
+  companyName String @default("")
+  address       String   @default("")
+  websiteLink   String   @default("")
+  lat           Float    @default(0) // Latitude as number
+  lng           Float    @default(0) // Longitude as number
+  averageRating Float    @default(0)
   images        String[] // array of image URLs
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -232,7 +249,7 @@ model Article {
   address   String   @default("")
   lat       Float    @default(0) // Latitude as number
   lng       Float    @default(0) // Longitude as number
-  image    String   @default("")
+  image     String   @default("")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
