@@ -4,7 +4,8 @@ export interface ISponsor {
   category: string;            
   address: string; 
   lat:string;
-  lng:string;             
+  lng:string;
+  price: string;             
   phone: string;              
   facilities: string[];         
   images?: string[];            

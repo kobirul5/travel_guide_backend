@@ -47,6 +47,7 @@ const createSponsor = async ({
     ...data,
     lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
     lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
+    price: data.price ? parseFloat(data.price as unknown as string) : 0,
     images: uploadedImages as string[],
   };
 
@@ -168,6 +169,7 @@ const updateSponsor = async ({
     ...parsedData,
     lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
     lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
+    price: parsedData.price ? parseFloat(parsedData.price as unknown as string) : 0,
     images: finalImages,
   };
 

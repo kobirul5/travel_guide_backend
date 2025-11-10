@@ -16,7 +16,6 @@ import { globalRoutes } from "../modules/global/global.routes";
 import { articleRoutes } from "../modules/article/article.routes";
 import { advertisementRoutes } from "../modules/advertisement/advertisement.routes";
 
-
 const router = express.Router();
 
 const moduleRoutes = [
@@ -30,60 +29,64 @@ const moduleRoutes = [
   },
   {
     path: "/restourants",
-    route: restaurantsRoutes
+    route: restaurantsRoutes,
   },
   {
     path: "/hotels",
-    route: hotelsRoutes
+    route: hotelsRoutes,
   },
   {
     path: "/touristSpots",
-    route: touristSpotsRoutes
+    route: touristSpotsRoutes,
   },
   {
     path: "/file-uploads",
-    route: fileUploadRoutes
-  }, 
+    route: fileUploadRoutes,
+  },
   {
     path: "/services",
-    route: ServiceRoutes
+    route: ServiceRoutes,
   },
   {
     path: "/reviews",
-    route: reviewRoutes
+    route: reviewRoutes,
   },
   {
     path: "/sponsors",
-    route: sponsorRoutes
+    route: sponsorRoutes,
   },
   {
     path: "/advertisements",
-    route: advertisementRoutes
+    route: advertisementRoutes,
   },
   {
     path: "/fashions",
-    route: fashionRoutes
+    route: fashionRoutes,
   },
   {
     path: "/beaches",
-    route: beacheRoutes
+    route: beacheRoutes,
   },
   {
     path: "/bars",
-    route: barsRoutes
+    route: barsRoutes,
   },
   {
     path: "/dashboard",
-    route: dashboardRoutes
+    route: dashboardRoutes,
   },
   {
     path: "/global",
-    route: globalRoutes
+    route: globalRoutes,
   },
   {
     path: "/article",
-    route: articleRoutes
-  }
+    route: articleRoutes,
+  },
+  {
+    path: "/advertisements",
+    route: advertisementRoutes,
+  },
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
