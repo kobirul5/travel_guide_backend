@@ -5,20 +5,27 @@ import httpStatus from 'http-status';
 import { sponsorService } from './sponsor.service';
 
 const createSponsor = catchAsync(async (req, res) => {
-
-  const data = req.body
+  const data = req.body;
   const userId = req.user.id;
+
+  const logoFile = (req.files as any)?.logo?.[0] || null;
   const imagesFiles = (req.files as any)?.images || [];
 
+  const result = await sponsorService.createSponsor({
+    data,
+    userId,
+    logoFile,
+    imagesFiles,
+  });
 
-  const result = await sponsorService.createSponsor({data, userId, imagesFiles});
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.CREATED,
-    message: 'Sponsor created successfully!',
+    message: "Sponsor created successfully!",
     data: result,
   });
 });
+
 
 const getAllSponsors = catchAsync(async (req, res) => {
   const options = req.query;
@@ -43,16 +50,23 @@ const getSponsorById = catchAsync(async (req, res) => {
 });
 
 const updateSponsor = catchAsync(async (req, res) => {
-
   const id = req.params.id;
   const parsedData = req.body;
+
+  const logoFile = (req.files as any)?.logo?.[0] || null;
   const imagesFiles = (req.files as any)?.images || [];
 
-  const result = await sponsorService.updateSponsor({ id, parsedData, imagesFiles,});
+  const result = await sponsorService.updateSponsor({
+    id,
+    parsedData,
+    logoFile,
+    imagesFiles,
+  });
+
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'Sponsor updated successfully!',
+    message: "Sponsor updated successfully!",
     data: result,
   });
 });

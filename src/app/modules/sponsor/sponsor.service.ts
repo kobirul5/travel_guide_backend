@@ -19,20 +19,29 @@ import { haversine } from "../../../helpars/haversine";
 const createSponsor = async ({
   data,
   userId,
+  logoFile,
   imagesFiles,
-}: ICreateSponsorParams) => {
+}: {
+  data: any;
+  userId: string;
+  logoFile?: Express.Multer.File | null;
+  imagesFiles?: Express.Multer.File[];
+}) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
-    throw new ApiError(
-      httpStatus.UNAUTHORIZED,
-      "Unauthorized! Only Admin can create!"
-    );
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized! Only Admin can create!");
 
-  if (!imagesFiles || imagesFiles.length === 0) {
-    throw new ApiError(400, "Data is required.");
+  if (!logoFile) {
+    throw new ApiError(400, "Logo file is required.");
   }
 
+  // Upload logo
+  const logoUpload = await fileUploader
+    .uploadToDigitalOcean(logoFile)
+    .then((res) => res.Location);
+
+  // Upload images (if any)
   let uploadedImages: string[] = [];
   if (imagesFiles && imagesFiles.length > 0) {
     uploadedImages = await Promise.all(
@@ -42,26 +51,25 @@ const createSponsor = async ({
     );
   }
 
-  // Combine parsed data with uploaded images
+  // Prepare data for DB
   const dataToSave = {
     ...data,
-    lat: data.lat ? parseFloat(data.lat as unknown as string) : 0,
-    lng: data.lng ? parseFloat(data.lng as unknown as string) : 0,
-    price: data.price ? parseFloat(data.price as unknown as string) : 0,
-    images: uploadedImages as string[],
+    logo: logoUpload,
+    lat: data.lat ? parseFloat(data.lat) : 0,
+    lng: data.lng ? parseFloat(data.lng) : 0,
+    price: data.price ? parseFloat(data.price) : 0,
+    images: uploadedImages,
   };
 
-  // Save to database
-  const created = await prisma.sponsor.create({
-    data: dataToSave,
-  });
+  const created = await prisma.sponsor.create({ data: dataToSave });
 
   if (!created) {
-    throw new ApiError(500, "Failed to create Sponsor .");
+    throw new ApiError(500, "Failed to create Sponsor.");
   }
 
   return created;
 };
+
 
 const getAllSponsors = async (options: IGetAllOptions = {}, userId: string) => {
   const { skip, limit, sortBy, sortOrder, page } =
@@ -140,36 +148,52 @@ const getSponsorById = async (id: string) => {
 const updateSponsor = async ({
   id,
   parsedData,
+  logoFile,
   imagesFiles,
-}: UpdateSponsorParams) => {
-  // Find existing record
-  const existing = await prisma.sponsor.findUnique({
-    where: { id },
-  });
-
+}: {
+  id: string;
+  parsedData: any;
+  logoFile?: Express.Multer.File | null;
+  imagesFiles?: Express.Multer.File[];
+}) => {
+  // Find existing sponsor
+  const existing = await prisma.sponsor.findUnique({ where: { id } });
   if (!existing) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Sponsor  not found.");
+    throw new ApiError(httpStatus.NOT_FOUND, "Sponsor not found.");
   }
 
-  // Upload new images (if any) and merge with old images
-  let finalImages: string[] = [];
+  // Start with existing values
+  let updatedLogo = existing.logo;
+  let finalImages = existing.images || [];
+
+  // Upload new logo (if provided)
+  if (logoFile) {
+    const uploadedLogo = await fileUploader
+      .uploadToDigitalOcean(logoFile)
+      .then((res) => res.Location);
+
+    updatedLogo = uploadedLogo;
+  }
+
+  // Upload new images (if provided)
   if (imagesFiles && imagesFiles.length > 0) {
     const uploadedImages = await Promise.all(
-      imagesFiles.map(
-        (file) =>
-          fileUploader.uploadToDigitalOcean(file).then((res) => res.Location),
-        deleteImagesFromDigitalOcean(existing.images)
+      imagesFiles.map((file) =>
+        fileUploader.uploadToDigitalOcean(file).then((res) => res.Location)
       )
     );
-    finalImages = [...finalImages, ...uploadedImages];
+
+    // Merge new images with existing ones (keep old ones)
+    finalImages = [...existing.images, ...uploadedImages];
   }
 
   // Prepare data to update
   const dataToUpdate = {
     ...parsedData,
-    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : 0,
-    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : 0,
-    price: parsedData.price ? parseFloat(parsedData.price as unknown as string) : 0,
+    logo: updatedLogo,
+    lat: parsedData.lat ? parseFloat(parsedData.lat) : existing.lat,
+    lng: parsedData.lng ? parseFloat(parsedData.lng) : existing.lng,
+    price: parsedData.price ? parseFloat(parsedData.price) : existing.price,
     images: finalImages,
   };
 
@@ -182,7 +206,7 @@ const updateSponsor = async ({
   if (!updated) {
     throw new ApiError(
       httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to update Sponsor ."
+      "Failed to update Sponsor."
     );
   }
 

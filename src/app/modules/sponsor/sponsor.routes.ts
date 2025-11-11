@@ -11,19 +11,28 @@ const router = Router();
 router.post(
   "/create",
   auth(UserRole.ADMIN),
-  fileUploader.uploadMultipleImage,
+   fileUploader.upload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "images", maxCount: 10 },
+  ]),
   validateRequest(sponsorValidation.createSchema),
   sponsorController.createSponsor
 );
+
 router.get("/all-sponsor", auth(), sponsorController.getAllSponsors);
 router.get("/details/:id", auth(), sponsorController.getSponsorById);
+
 router.patch(
   "/update/:id",
   auth(UserRole.ADMIN),
-  fileUploader.uploadMultipleImage,
+  fileUploader.upload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "images", maxCount: 10 },
+  ]),
   validateRequest(sponsorValidation.updateSchema),
   sponsorController.updateSponsor
 );
+
 router.delete(
   "/delete/:id",
   auth(UserRole.ADMIN),
