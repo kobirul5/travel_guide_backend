@@ -84,10 +84,23 @@ const deleteSponsor = catchAsync(async (req, res) => {
   });
 });
 
+const deleteSponsorImage = catchAsync(async (req, res) => {
+  const data = req.body;
+  const userId = req.user.id;
+  const result = await sponsorService.deleteSponsorImage({data, userId});
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.CREATED,
+    message: 'Sponsor image deleted successfully!',
+    data: result,
+  });
+});
+
 export const sponsorController = {
   createSponsor,
   getAllSponsors,
   getSponsorById,
   updateSponsor,
   deleteSponsor,
+  deleteSponsorImage
 };

@@ -247,10 +247,53 @@ const removeSponsor = async ({
 
   return null;
 };
+
+interface DeleteSponsorImage {
+  data: {
+    images: string;
+    sponsorId: string;
+  };
+  userId: string;
+}
+
+const deleteSponsorImage = async ({data, userId}: DeleteSponsorImage) => {
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+  if(!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+
+  const sponsor = await prisma.sponsor.findUnique({
+    where: { id: data.sponsorId },
+  });
+  if(!sponsor) throw new ApiError(httpStatus.NOT_FOUND, "Sponsor not found!");
+
+
+
+  await deleteImageFromDigitalOcean(data.images);
+
+  const updated = await prisma.sponsor.update({
+    where: { id: data.sponsorId },
+    data: {
+      images: sponsor.images.filter((image) => image !== data.images),
+    },
+  });
+
+  if (!updated) {
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      "Failed to update Sponsor."
+    );
+  }
+
+  return updated;
+
+}
 export const sponsorService = {
   createSponsor,
   getAllSponsors,
   getSponsorById,
   updateSponsor,
   removeSponsor,
+  deleteSponsorImage
 };

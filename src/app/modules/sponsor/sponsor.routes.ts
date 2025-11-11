@@ -34,9 +34,17 @@ router.patch(
 );
 
 router.delete(
+  "/image-delete",
+  auth(UserRole.ADMIN),
+  sponsorController.deleteSponsorImage
+);
+
+router.delete(
   "/delete/:id",
   auth(UserRole.ADMIN),
   sponsorController.deleteSponsor
 );
+
+
 
 export const sponsorRoutes = router;
