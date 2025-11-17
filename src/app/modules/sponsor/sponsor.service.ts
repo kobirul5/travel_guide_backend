@@ -30,7 +30,10 @@ const createSponsor = async ({
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized! Only Admin can create!");
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Unauthorized! Only Admin can create!"
+    );
 
   if (!logoFile) {
     throw new ApiError(400, "Logo file is required.");
@@ -61,6 +64,7 @@ const createSponsor = async ({
     images: uploadedImages,
   };
 
+
   const created = await prisma.sponsor.create({ data: dataToSave });
 
   if (!created) {
@@ -69,7 +73,6 @@ const createSponsor = async ({
 
   return created;
 };
-
 
 const getAllSponsors = async (options: IGetAllOptions = {}, userId: string) => {
   const { skip, limit, sortBy, sortOrder, page } =
@@ -166,15 +169,21 @@ const updateSponsor = async ({
   let updatedLogo = existing.logo;
   let finalImages = existing.images || [];
 
-    // 3️⃣ Delete selected images (if provided)
-  if (Array.isArray(parsedData.deleteImages) && parsedData.deleteImages.length > 0) {
+  // 3️⃣ Delete selected images (if provided)
+  if (parsedData.deleteImages && parsedData.deleteImages.length > 0) {
     finalImages = finalImages.filter(
       (img) => !parsedData.deleteImages.includes(img)
     );
 
     // Optional: delete from DigitalOcean
-    deleteImagesFromDigitalOcean(parsedData.deleteImages);
+    // deleteImagesFromDigitalOcean(parsedData.deleteImages);
   }
+
+    // Remove deleteImages if exists
+  if ("deleteImages" in parsedData) {
+    delete parsedData.deleteImages;
+  }
+
 
   // Upload new logo (if provided)
   if (logoFile) {
@@ -266,19 +275,16 @@ interface DeleteSponsorImage {
   userId: string;
 }
 
-const deleteSponsorImage = async ({data, userId}: DeleteSponsorImage) => {
-
+const deleteSponsorImage = async ({ data, userId }: DeleteSponsorImage) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
   });
-  if(!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+  if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
 
   const sponsor = await prisma.sponsor.findUnique({
     where: { id: data.sponsorId },
   });
-  if(!sponsor) throw new ApiError(httpStatus.NOT_FOUND, "Sponsor not found!");
-
-
+  if (!sponsor) throw new ApiError(httpStatus.NOT_FOUND, "Sponsor not found!");
 
   await deleteImageFromDigitalOcean(data.images);
 
@@ -297,13 +303,12 @@ const deleteSponsorImage = async ({data, userId}: DeleteSponsorImage) => {
   }
 
   return updated;
-
-}
+};
 export const sponsorService = {
   createSponsor,
   getAllSponsors,
   getSponsorById,
   updateSponsor,
   removeSponsor,
-  deleteSponsorImage
+  deleteSponsorImage,
 };

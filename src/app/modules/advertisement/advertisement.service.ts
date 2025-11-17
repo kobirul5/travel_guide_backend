@@ -2,24 +2,40 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { fileUploader } from "../../../helpars/fileUploader";
-import { deleteImageFromDigitalOcean, deleteImagesFromDigitalOcean } from "../../../helpars/fileDelete";
+import {
+  deleteImageFromDigitalOcean,
+  deleteImagesFromDigitalOcean,
+} from "../../../helpars/fileDelete";
 import { paginationHelper } from "../../../helpars/paginationHelper";
 import { Prisma, UserRole } from "@prisma/client";
 import { haversine } from "../../../helpars/haversine";
-import { ICreateAdvertisementParams, IGetAllOptions, IUpdateAdvertisementParams } from "./advertisement.interface";
+import {
+  ICreateAdvertisementParams,
+  IGetAllOptions,
+  IUpdateAdvertisementParams,
+} from "./advertisement.interface";
 
-const createAdvertisement = async ({ data, userId, imagesFiles }: ICreateAdvertisementParams) => {
+const createAdvertisement = async ({
+  data,
+  userId,
+  imagesFiles,
+}: ICreateAdvertisementParams) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   if (user.role !== "ADMIN")
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized! Only Admin can create!");
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Unauthorized! Only Admin can create!"
+    );
 
   if (!imagesFiles || imagesFiles.length === 0) {
     throw new ApiError(400, "At least one image is required.");
   }
 
   const uploadedImages: string[] = await Promise.all(
-    imagesFiles.map((file) => fileUploader.uploadToDigitalOcean(file).then((res) => res.Location))
+    imagesFiles.map((file) =>
+      fileUploader.uploadToDigitalOcean(file).then((res) => res.Location)
+    )
   );
 
   const dataToSave = {
@@ -36,8 +52,12 @@ const createAdvertisement = async ({ data, userId, imagesFiles }: ICreateAdverti
   return created;
 };
 
-const getAllAdvertisements = async (options: IGetAllOptions = {}, userId: string) => {
-  const { skip, limit, sortBy, sortOrder, page } = paginationHelper.calculatePagination(options);
+const getAllAdvertisements = async (
+  options: IGetAllOptions = {},
+  userId: string
+) => {
+  const { skip, limit, sortBy, sortOrder, page } =
+    paginationHelper.calculatePagination(options);
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
@@ -45,7 +65,12 @@ const getAllAdvertisements = async (options: IGetAllOptions = {}, userId: string
   const searchFilter: Prisma.AdvertisementWhereInput = options.search
     ? {
         OR: [
-          { advertisementName: { contains: options.search, mode: "insensitive" } },
+          {
+            advertisementName: {
+              contains: options.search,
+              mode: "insensitive",
+            },
+          },
           { companyName: { contains: options.search, mode: "insensitive" } },
           { address: { contains: options.search, mode: "insensitive" } },
           { websiteLink: { contains: options.search, mode: "insensitive" } },
@@ -65,7 +90,10 @@ const getAllAdvertisements = async (options: IGetAllOptions = {}, userId: string
   }
 
   const itemsWithDistance = items.map((ad) => {
-    const distance = haversine({ lat: user.lat, lng: user.lng }, { lat: ad.lat, lng: ad.lng });
+    const distance = haversine(
+      { lat: user.lat, lng: user.lng },
+      { lat: ad.lat, lng: ad.lng }
+    );
     return { ...ad, distance: Number(distance.toFixed(2)) };
   });
 
@@ -83,7 +111,8 @@ const getAllAdvertisements = async (options: IGetAllOptions = {}, userId: string
 };
 
 const getAdvertisementById = async (id: string) => {
-  if (!id) throw new ApiError(httpStatus.BAD_REQUEST, "Advertisement ID is required");
+  if (!id)
+    throw new ApiError(httpStatus.BAD_REQUEST, "Advertisement ID is required");
 
   const ad = await prisma.advertisement.findUnique({ where: { id } });
   if (!ad) throw new ApiError(httpStatus.NOT_FOUND, "Advertisement not found!");
@@ -91,53 +120,72 @@ const getAdvertisementById = async (id: string) => {
   return ad;
 };
 
-
-
-const updateAdvertisement = async ({ id, parsedData, imagesFiles }: IUpdateAdvertisementParams) => {
+const updateAdvertisement = async ({
+  id,
+  parsedData,
+  imagesFiles,
+}: IUpdateAdvertisementParams) => {
   const existing = await prisma.advertisement.findUnique({ where: { id } });
   if (!existing) throw new ApiError(httpStatus.NOT_FOUND, "Advertisement not found!");
 
-let finalImages: string[] = existing.images ?? [];
+  // Start with existing images
+  let finalImages: string[] = existing.images ?? [];
 
-if (Array.isArray(parsedData.deleteImages) && parsedData.deleteImages.length > 0) {
-  finalImages = finalImages.filter((img) => !parsedData.deleteImages!.includes(img));
+  // Remove deleted images
+  if (Array.isArray(parsedData.deleteImages) && parsedData.deleteImages.length > 0) {
+    finalImages = finalImages.filter(img => !parsedData.deleteImages!.includes(img));
 
-  // Optional: delete from DigitalOcean
-  // deleteImagesFromDigitalOcean(parsedData.deleteImages);
-}
+    // Optionally delete from DigitalOcean
+    // await deleteImagesFromDigitalOcean(parsedData.deleteImages);
+  }
 
+  // Remove deleteImages from parsedData so Prisma doesn't receive it
+  if ("deleteImages" in parsedData) delete parsedData.deleteImages;
 
+  // Upload new images
   if (imagesFiles && imagesFiles.length > 0) {
-    // delete old images if needed
-    // await deleteImagesFromDigitalOcean(existing.images);
-
     const uploadedImages = await Promise.all(
-      imagesFiles.map((file) => fileUploader.uploadToDigitalOcean(file).then((res) => res.Location))
+      imagesFiles.map(file =>
+        fileUploader.uploadToDigitalOcean(file).then(res => res.Location)
+      )
     );
-    finalImages = {...finalImages, ...uploadedImages};
+    finalImages = [...finalImages, ...uploadedImages]; // ✅ merge correctly
   }
 
   const dataToUpdate = {
     ...parsedData,
-    lat: parsedData.lat ? parseFloat(parsedData.lat as unknown as string) : existing.lat,
-    lng: parsedData.lng ? parseFloat(parsedData.lng as unknown as string) : existing.lng,
-    images: finalImages,
+    lat: parsedData.lat ? parseFloat(String(parsedData.lat)) : existing.lat,
+    lng: parsedData.lng ? parseFloat(String(parsedData.lng)) : existing.lng,
+    images: {
+      set: finalImages, // ✅ Prisma-safe
+    },
   };
 
-  const updated = await prisma.advertisement.update({ where: { id }, data: dataToUpdate });
+  const updated = await prisma.advertisement.update({
+    where: { id },
+    data: dataToUpdate,
+  });
 
-  if (!updated) throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update Advertisement.");
+  if (!updated)
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "Failed to update Advertisement.");
 
   return updated;
 };
 
-const removeAdvertisement = async ({ id, userId }: { id: string; userId: string }) => {
+const removeAdvertisement = async ({
+  id,
+  userId,
+}: {
+  id: string;
+  userId: string;
+}) => {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || user.role !== UserRole.ADMIN)
     throw new ApiError(httpStatus.FORBIDDEN, "Admin access required!");
 
   const existing = await prisma.advertisement.findUnique({ where: { id } });
-  if (!existing) throw new ApiError(httpStatus.NOT_FOUND, "Advertisement not found!");
+  if (!existing)
+    throw new ApiError(httpStatus.NOT_FOUND, "Advertisement not found!");
 
   // delete images
   const imagesToDelete: string[] = existing.images ?? [];
