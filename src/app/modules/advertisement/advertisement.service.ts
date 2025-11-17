@@ -95,7 +95,7 @@ const updateAdvertisement = async ({ id, parsedData, imagesFiles }: IUpdateAdver
   const existing = await prisma.advertisement.findUnique({ where: { id } });
   if (!existing) throw new ApiError(httpStatus.NOT_FOUND, "Advertisement not found!");
 
-  let finalImages: string[] = existing.images ?? [];
+  let finalImages: string[] = parsedData.images ?? [];
 
   if (imagesFiles && imagesFiles.length > 0) {
     // delete old images if needed
