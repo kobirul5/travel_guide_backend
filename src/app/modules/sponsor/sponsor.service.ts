@@ -205,6 +205,7 @@ const updateSponsor = async ({
     // deleteImagesFromDigitalOcean(parsedData.deleteImages);
   }
 
+  
       // Remove deleteImages if exists
   if ("deleteImages" in parsedData) {
     delete parsedData.deleteImages;
