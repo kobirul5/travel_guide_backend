@@ -169,20 +169,9 @@ const updateSponsor = async ({
   let updatedLogo = existing.logo;
   let finalImages = existing.images || [];
 
-  // 3️⃣ Delete selected images (if provided)
-  if (parsedData.deleteImages && parsedData.deleteImages.length > 0) {
-    finalImages = finalImages.filter(
-      (img) => !parsedData.deleteImages.includes(img)
-    );
 
-    // Optional: delete from DigitalOcean
-    // deleteImagesFromDigitalOcean(parsedData.deleteImages);
-  }
+  console.log(parsedData);
 
-    // Remove deleteImages if exists
-  if ("deleteImages" in parsedData) {
-    delete parsedData.deleteImages;
-  }
 
 
   // Upload new logo (if provided)
@@ -206,6 +195,22 @@ const updateSponsor = async ({
     finalImages = [...existing.images, ...uploadedImages];
   }
 
+    // 3️⃣ Delete selected images (if provided)
+  if (parsedData.deleteImages && parsedData.deleteImages.length > 0) {
+    finalImages = finalImages.filter(
+      (img) => !parsedData.deleteImages.includes(img)
+    );
+
+    // Optional: delete from DigitalOcean
+    // deleteImagesFromDigitalOcean(parsedData.deleteImages);
+  }
+
+      // Remove deleteImages if exists
+  if ("deleteImages" in parsedData) {
+    delete parsedData.deleteImages;
+  }
+
+
   // Prepare data to update
   const dataToUpdate = {
     ...parsedData,
@@ -213,7 +218,9 @@ const updateSponsor = async ({
     lat: parsedData.lat ? parseFloat(parsedData.lat) : existing.lat,
     lng: parsedData.lng ? parseFloat(parsedData.lng) : existing.lng,
     price: parsedData.price ? parseFloat(parsedData.price) : existing.price,
-    images: finalImages,
+    images: {
+    set: finalImages, // ✅ Prisma-safe array update
+  },
   };
 
   // Update record
