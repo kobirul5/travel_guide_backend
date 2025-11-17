@@ -166,6 +166,16 @@ const updateSponsor = async ({
   let updatedLogo = existing.logo;
   let finalImages = existing.images || [];
 
+    // 3️⃣ Delete selected images (if provided)
+  if (Array.isArray(parsedData.deleteImages) && parsedData.deleteImages.length > 0) {
+    finalImages = finalImages.filter(
+      (img) => !parsedData.deleteImages.includes(img)
+    );
+
+    // Optional: delete from DigitalOcean
+    deleteImagesFromDigitalOcean(parsedData.deleteImages);
+  }
+
   // Upload new logo (if provided)
   if (logoFile) {
     const uploadedLogo = await fileUploader

@@ -8,6 +8,7 @@ export interface IAdvertisement {
   lng: number; // was string
   images?: string[];
   averageRating?: number;
+  deleteImages?: string[];
   createdAt?: Date;
   updatedAt?: Date;
 }

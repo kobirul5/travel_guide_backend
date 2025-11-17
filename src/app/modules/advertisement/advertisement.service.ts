@@ -91,15 +91,25 @@ const getAdvertisementById = async (id: string) => {
   return ad;
 };
 
+
+
 const updateAdvertisement = async ({ id, parsedData, imagesFiles }: IUpdateAdvertisementParams) => {
   const existing = await prisma.advertisement.findUnique({ where: { id } });
   if (!existing) throw new ApiError(httpStatus.NOT_FOUND, "Advertisement not found!");
 
-  let finalImages: string[] = parsedData.images ?? [];
+let finalImages: string[] = existing.images ?? [];
+
+if (Array.isArray(parsedData.deleteImages) && parsedData.deleteImages.length > 0) {
+  finalImages = finalImages.filter((img) => !parsedData.deleteImages!.includes(img));
+
+  // Optional: delete from DigitalOcean
+  // deleteImagesFromDigitalOcean(parsedData.deleteImages);
+}
+
 
   if (imagesFiles && imagesFiles.length > 0) {
     // delete old images if needed
-    await deleteImagesFromDigitalOcean(existing.images);
+    // await deleteImagesFromDigitalOcean(existing.images);
 
     const uploadedImages = await Promise.all(
       imagesFiles.map((file) => fileUploader.uploadToDigitalOcean(file).then((res) => res.Location))
