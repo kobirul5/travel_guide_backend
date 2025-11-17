@@ -104,7 +104,7 @@ const updateAdvertisement = async ({ id, parsedData, imagesFiles }: IUpdateAdver
     const uploadedImages = await Promise.all(
       imagesFiles.map((file) => fileUploader.uploadToDigitalOcean(file).then((res) => res.Location))
     );
-    finalImages = uploadedImages;
+    finalImages = {...finalImages, ...uploadedImages};
   }
 
   const dataToUpdate = {

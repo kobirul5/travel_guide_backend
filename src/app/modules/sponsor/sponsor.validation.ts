@@ -4,11 +4,11 @@ const createSchema = z.object({
   sponsorName: z.string().min(1, "Sponsor name is required!"),
   websiteLink: z.string().min(1, "Website link is required!"),
   price: z.string().min(1, "Price is required!"),
-  category: z.string().min(1, "Category is required!"),
+  category: z.string().min(1, "Category is required!").optional(),
   address: z.string().min(1, "Address is required!"),
   lat: z.string({ invalid_type_error: "Lat must be a string!" }),
   lng: z.string({ invalid_type_error: "Lng must be a string!" }),
-  phone: z.string().min(1, "Phone is required!"),
+  phone: z.string().min(1, "Phone is required!").optional(),
   facilities: z.array(z.string()).min(1, "At least one facility is required!"),
 });
 
