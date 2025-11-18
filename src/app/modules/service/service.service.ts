@@ -34,8 +34,8 @@ const createservice = async ({
   }
 
   // category
-  if (data.category !== "Transport" && data.category !== "Hospital" && data.category !== "Photography") {
-    throw new ApiError(400, "Category is required. Category must be Transport, Hospital or Photography.");
+  if (data.category !== "Healthcare" && data.category !== "Hospital" && data.category !== "Photography") {
+    throw new ApiError(400, "Category is required. Category must be Healthcare, Hospital or Photography.");
   }
 
   let uploadedImages: string[] = [];
