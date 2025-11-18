@@ -104,12 +104,16 @@ const createHotelService = async ({ data, userId }: { data: IHotelCreateInput, u
     return [];
   };
 
+   const convertNumberLat: number = lat ? parseFloat(data.lat as unknown as string) : 0
+  const   convertNumberLang: number= lng ? parseFloat(data.lng as unknown as string) : 0
+
+
   const hotel = await prisma.hotels.create({
     data: {
       name,
       address,
-      lat, 
-      lng,
+      lat : convertNumberLat, 
+      lng : convertNumberLang,
       whatsapp,
       phone,
       instagram,

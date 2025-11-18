@@ -32,12 +32,19 @@ const create = async (data: IRestaurantCreateInput) => {
     throw new ApiError(400, "At least one menu is required");
   }
 
+  const convertNumberLat: number = lat
+    ? parseFloat(data.lat as unknown as string)
+    : 0;
+  const convertNumberLang: number = lng
+    ? parseFloat(data.lng as unknown as string)
+    : 0;
+
   const restaurant = await prisma.restaurants.create({
     data: {
       name,
       address,
-      lat,
-      lng,
+      lat: convertNumberLat,
+      lng: convertNumberLang,
       whatsapp,
       instagram,
       description,
@@ -112,7 +119,7 @@ const getAll = async (userId: string, options: IGetAllOptions = {}) => {
   // 5️Total count with same filter (for pagination)
   const total = await prisma.restaurants.count({ where: searchFilter });
 
- return {
+  return {
     meta: {
       page,
       limit,

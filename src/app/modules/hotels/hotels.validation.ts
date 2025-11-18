@@ -45,8 +45,8 @@ const roomUpdateSchema = roomCreateSchema.partial().extend({
 const createSchema = z.object({
   name: z.string().min(1, { message: "Hotel name is required!" }),
   address: z.string().min(1, { message: "Hotel address is required!" }),
-  lat: z.coerce.number({ invalid_type_error: "Lat must be a number!" }),
-  lng: z.coerce.number({ invalid_type_error: "Lng must be a number!" }),
+  lat: z.string({ invalid_type_error: "Lat must be a string!" }),
+  lng: z.string({ invalid_type_error: "Lng must be a string!" }),
   whatsapp: z.string().min(1, { message: "Whatsapp number is required!" }),
   phone: z.string().min(1, { message: "Phone number is required!" }),
   instagram: z.string().min(1, { message: "Instagram username is required!" }),
