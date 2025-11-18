@@ -15,6 +15,7 @@ import { dashboardRoutes } from "../modules/dashboard/dashboard.routes";
 import { globalRoutes } from "../modules/global/global.routes";
 import { articleRoutes } from "../modules/article/article.routes";
 import { advertisementRoutes } from "../modules/advertisement/advertisement.routes";
+import { bannerRoutes } from "../modules/banner/banner.routes";
 
 const router = express.Router();
 
@@ -87,6 +88,10 @@ const moduleRoutes = [
     path: "/advertisements",
     route: advertisementRoutes,
   },
+  {
+    path: "/banner",
+    route: bannerRoutes,
+  }
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

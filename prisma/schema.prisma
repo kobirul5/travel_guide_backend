@@ -289,6 +289,11 @@ model Chat {
   @@map("chats")
 }
 
+model Banner{
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  imageUrl String? @default("")
+}
+
 model Review {
   id String @id @default(auto()) @map("_id") @db.ObjectId
 

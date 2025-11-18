@@ -28,13 +28,10 @@ import { deleteImageFromDigitalOcean } from "../../../helpars/fileDelete";
   }
   // Upload video to DigitalOcean (if exists) and extract URL
 
-  const uploadedVideo = videoFile
-    ? (await fileUploader.uploadToDigitalOcean(videoFile)).Location
-    : null;
-
-    if (!uploadedVideo) {
-      throw new ApiError(400, "Video Upload faild.");
-    }
+  let uploadedVideo = "";
+if(videoFile) {
+  uploadedVideo = (await fileUploader.uploadToDigitalOcean(videoFile)).Location
+};
 
   // Combine parsed data with uploaded file URLs
 
