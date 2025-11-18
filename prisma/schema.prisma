@@ -111,7 +111,7 @@ model HotelRoom {
   roomName     String
   beds         Int
   washrooms    Int
-  pariking     Boolean  @default(false)
+  parking     Boolean  @default(false)
   gym          Boolean  @default(false)
   swimmingPool Boolean  @default(false)
   wifi         Boolean  @default(false)
