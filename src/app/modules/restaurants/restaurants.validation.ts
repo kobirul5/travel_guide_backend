@@ -26,8 +26,8 @@ const createSchema = z.object({
 const updateSchema = z.object({
   name: z.string().optional(),
   address: z.string().optional(),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
+  lat: z.string().optional(),
+  lng: z.string().optional(),
   whatsapp: z.string().optional(),
   instagram: z.string().optional(),
   description: z.string().optional(),

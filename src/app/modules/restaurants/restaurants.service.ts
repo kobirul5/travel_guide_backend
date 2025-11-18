@@ -177,6 +177,10 @@ const updateRestaurantService = async (id: string, data: any, user: any) => {
     (id) => !incomingMenuIds.includes(id)
   );
 
+     const convertNumberLat: number = data.lat ? parseFloat(data.lat as unknown as string) : 0
+  const   convertNumberLang: number= data.lng ? parseFloat(data.lng as unknown as string) : 0
+
+
   await prisma.$transaction([
     //  Delete old menus if needed
     ...(menusToDelete.length > 0
@@ -215,7 +219,7 @@ const updateRestaurantService = async (id: string, data: any, user: any) => {
     //  Update restaurant info
     prisma.restaurants.update({
       where: { id },
-      data: { name, address, whatsapp, instagram, description, productImage },
+      data: { name, address, whatsapp, instagram, description, productImage, lat: convertNumberLat, lng: convertNumberLang },
     }),
   ]);
 
