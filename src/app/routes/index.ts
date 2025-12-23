@@ -85,10 +85,6 @@ const moduleRoutes = [
     route: articleRoutes,
   },
   {
-    path: "/advertisements",
-    route: advertisementRoutes,
-  },
-  {
     path: "/banner",
     route: bannerRoutes,
   }

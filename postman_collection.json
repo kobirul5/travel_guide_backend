@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Travel Guide Backend",
+    "_postman_id": "c2f4c6c0-0000-4f0e-9000-collection",
+    "description": "Starter collection for Travel Guide (tourist info, restaurants, hotels, services, chat).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"Pass1234\",\n  \"newPassword\": \"Pass5678\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/change-password", "host": ["{{baseUrl}}"], "path": ["auth", "change-password"] }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": 123456,\n  \"newPassword\": \"Pass5678\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/verify-email", "host": ["{{baseUrl}}"], "path": ["auth", "verify-email"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users/register", "host": ["{{baseUrl}}"], "path": ["users", "register"] }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/users/get-me", "host": ["{{baseUrl}}"], "path": ["users", "get-me"] }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "fullName", "value": "Updated Name", "type": "text" },
+                { "key": "image", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/users/update-profile", "host": ["{{baseUrl}}"], "path": ["users", "update-profile"] }
+          }
+        },
+        {
+          "name": "All Users (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/users/all-users", "host": ["{{baseUrl}}"], "path": ["users", "all-users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restaurants",
+      "item": [
+        {
+          "name": "Create (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Demo Restaurant\",\n  \"address\": \"123 Street\"\n}" },
+            "url": { "raw": "{{baseUrl}}/restourants/create", "host": ["{{baseUrl}}"], "path": ["restourants", "create"] }
+          }
+        },
+        { "name": "List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/restourants", "host": ["{{baseUrl}}"], "path": ["restourants"] } } }
+      ]
+    },
+    {
+      "name": "Hotels",
+      "item": [
+        { "name": "List All", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/hotels", "host": ["{{baseUrl}}"], "path": ["hotels"] } } },
+        { "name": "Create (admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sample Hotel\",\n  \"address\": \"456 Ave\",\n  \"type\": \"HOTEL\"\n}" }, "url": { "raw": "{{baseUrl}}/hotels/create", "host": ["{{baseUrl}}"], "path": ["hotels", "create"] } } }
+      ]
+    },
+    {
+      "name": "Tourist Spots",
+      "item": [
+        { "name": "Create (admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "name", "value": "Beach Park", "type": "text" }, { "key": "images", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/touristSpots/create", "host": ["{{baseUrl}}"], "path": ["touristSpots", "create"] } } },
+        { "name": "List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/touristSpots/all-spots", "host": ["{{baseUrl}}"], "path": ["touristSpots", "all-spots"] } } }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        { "name": "Create (admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "serviceName", "value": "Taxi", "type": "text" }, { "key": "category", "value": "transport", "type": "text" }, { "key": "images", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/services/create", "host": ["{{baseUrl}}"], "path": ["services", "create"] } } },
+        { "name": "All Services", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/services/all-services", "host": ["{{baseUrl}}"], "path": ["services", "all-services"] } } },
+        { "name": "By Category", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/services/services-by-category/transport", "host": ["{{baseUrl}}"], "path": ["services", "services-by-category", "transport"] } } }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        { "name": "Create", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"receiverId\": \"<entityId>\",\n  \"receiverType\": \"RESTAURANT\",\n  \"rating\": 5,\n  \"comment\": \"Great!\"\n}" }, "url": { "raw": "{{baseUrl}}/reviews/create", "host": ["{{baseUrl}}"], "path": ["reviews", "create"] } } },
+        { "name": "List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/reviews/all-reviews", "host": ["{{baseUrl}}"], "path": ["reviews", "all-reviews"] } } }
+      ]
+    },
+    {
+      "name": "Sponsors & Ads",
+      "item": [
+        { "name": "Create Sponsor (admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "sponsorName", "value": "Brand", "type": "text" }, { "key": "logo", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/sponsors/create", "host": ["{{baseUrl}}"], "path": ["sponsors", "create"] } } },
+        { "name": "List Sponsors", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/sponsors/all-sponsor", "host": ["{{baseUrl}}"], "path": ["sponsors", "all-sponsor"] } } },
+        { "name": "Create Advertisement (admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "advertisementName", "value": "Billboard", "type": "text" }, { "key": "images", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/advertisements/create", "host": ["{{baseUrl}}"], "path": ["advertisements", "create"] } } }
+      ]
+    },
+    {
+      "name": "Content",
+      "item": [
+        { "name": "Articles - Create (admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "name", "value": "Story", "type": "text" }, { "key": "image", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/article/create", "host": ["{{baseUrl}}"], "path": ["article", "create"] } } },
+        { "name": "Banners - Upload", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "image", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/banner/create", "host": ["{{baseUrl}}"], "path": ["banner", "create"] } } },
+        { "name": "Fashions - List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/fashions/all-fashion", "host": ["{{baseUrl}}"], "path": ["fashions", "all-fashion"] } } },
+        { "name": "Beaches - List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/beaches/all-beache", "host": ["{{baseUrl}}"], "path": ["beaches", "all-beache"] } } },
+        { "name": "Bars - List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/bars/all-bars", "host": ["{{baseUrl}}"], "path": ["bars", "all-bars"] } } }
+      ]
+    },
+    {
+      "name": "File Uploads",
+      "item": [
+        { "name": "Upload Single", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "image", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/file-uploads/upload-single", "host": ["{{baseUrl}}"], "path": ["file-uploads", "upload-single"] } } },
+        { "name": "Upload Multiple", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "images", "type": "file", "src": "" }] }, "url": { "raw": "{{baseUrl}}/file-uploads/files", "host": ["{{baseUrl}}"], "path": ["file-uploads", "files"] } } }
+      ]
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "Create Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"receiverId\": \"<userId>\",\n  \"message\": \"Hello\"\n}" },
+            "url": { "raw": "{{baseUrl}}/chat", "host": ["{{baseUrl}}"], "path": ["chat"] }
+          }
+        },
+        { "name": "List My Chats", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/chat", "host": ["{{baseUrl}}"], "path": ["chat"] } } }
+      ]
+    },
+    {
+      "name": "Dashboard & Global",
+      "item": [
+        { "name": "Dashboard Stats", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["dashboard", "stats"] } } },
+        { "name": "Save Visitor", "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/dashboard/visitor", "host": ["{{baseUrl}}"], "path": ["dashboard", "visitor"] } } },
+        { "name": "Global Settings", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/global", "host": ["{{baseUrl}}"], "path": ["global"] } } }
+      ]
+    }
+  ]
+}
+
